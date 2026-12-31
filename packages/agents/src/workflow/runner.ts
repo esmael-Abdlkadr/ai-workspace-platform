@@ -5,6 +5,7 @@ import {
   getRun,
   logger,
   saveNotionReference,
+  updateDraft,
   updateTask,
   type Draft,
   type Run,
@@ -13,11 +14,13 @@ import { isNotionConfigured, NotionPublisher } from '@workspace/notion';
 import { removeUnsupported } from '@workspace/page';
 import { ModelsBusyError } from '@workspace/rag';
 import { RunProblem } from '../base.js';
+import { review } from '../critic.js';
 import { workflow } from './graph.js';
 import type { Entry, WorkflowState } from './state.js';
 
 const NOTHING_RECALLED = { rules: [], pages: [] };
 const NOTHING_FOUND = { queries: [], passages: [] };
+const CLEANED = 'The sentences without a source were removed.';
 
 async function loadRun(taskId: string): Promise<Run> {
   const run = await getRun(taskId);
@@ -108,8 +111,27 @@ export async function removeUnsupportedSentences(taskId: string): Promise<void> 
       markdown,
       checks,
       score: null,
-      feedback: 'The sentences without a source were removed.',
+      feedback: CLEANED,
     });
   }
   await updateTask(taskId, { status: 'review' });
+}
+
+export async function checkAgain(taskId: string): Promise<boolean> {
+  try {
+    const { task, drafts } = await loadRun(taskId);
+    const latest = checkedDraft(drafts);
+    if (!latest) return false;
+    const { checks, score, feedback } = await review({
+      task: task.prompt,
+      markdown: latest.markdown,
+      passages: (task.research ?? NOTHING_FOUND).passages,
+      request: latest.request,
+    });
+    if (score === null) return false;
+    await updateDraft(latest.id, latest.feedback === CLEANED ? { checks } : { checks, score, feedback });
+    return true;
+  } finally {
+    await updateTask(taskId, { status: 'review' });
+  }
 }

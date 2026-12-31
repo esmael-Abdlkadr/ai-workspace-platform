@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import type { Check } from '@workspace/page';
 import { api, messageOf } from '@/lib/api';
 import { inksOf, NO_INK } from '@/lib/inks';
 import { useDocumentTexts } from '@/lib/use-document-texts';
@@ -21,6 +22,12 @@ import type { Source } from './types';
 
 type Tab = 'page' | 'activity';
 
+const SHEET_TITLES: Record<Check['verdict'], string> = {
+  proved: 'Where this comes from',
+  unchecked: 'Not checked',
+  unsupported: 'No source',
+  plain: 'No source needed',
+};
 const WIDE_SCREEN = '(min-width: 1024px)';
 
 function useSources(workspaceId: string | undefined): Source[] | null {
@@ -260,6 +267,7 @@ export function Desk({ taskId }: { taskId: string }) {
         {canDecide && draft && (
           <Decision
             unsupported={provenOf(draft).unsupported}
+            unchecked={provenOf(draft).unchecked}
             busy={busy}
             error={problem}
             onApprove={() => void continueRun(() => api.tasks.approve(taskId))}
@@ -268,6 +276,7 @@ export function Desk({ taskId }: { taskId: string }) {
               setLastRequest(request);
               void continueRun(() => api.tasks.change(taskId, request));
             }}
+            onCheck={() => act(async () => show(await api.tasks.check(taskId)))}
             onCleanUp={() => void act(async () => show(await api.tasks.cleanUp(taskId)))}
           />
         )}
@@ -283,7 +292,7 @@ export function Desk({ taskId }: { taskId: string }) {
 
       {sourcePanel && (
         <SourceSheet
-          title={chosenCheck?.verdict === 'proved' ? 'Where this comes from' : 'No source'}
+          title={SHEET_TITLES[chosenCheck?.verdict ?? 'unsupported']}
           onClose={() => setSelected(null)}
         >
           {sourcePanel}

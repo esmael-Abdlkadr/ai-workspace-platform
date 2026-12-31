@@ -35,6 +35,8 @@ function measure(paper: HTMLElement): Segment[] {
   });
 }
 
+const NOT_CHECKED = 'repeating-linear-gradient(var(--soft) 0 3px, transparent 3px 6px)';
+
 export function ProofStrip({ markdown, checks, inkOf, selected, onSelect }: Props) {
   const strip = useRef<HTMLDivElement>(null);
   const [segments, setSegments] = useState<Segment[]>([]);
@@ -56,7 +58,13 @@ export function ProofStrip({ markdown, checks, inkOf, selected, onSelect }: Prop
         const check = checks?.get(id);
         const inks = [...new Set((check?.proofs ?? []).map((proof) => inkOf(proof.passage)))];
         const color =
-          check?.verdict === 'unsupported' ? 'var(--critic)' : check?.verdict === 'proved' ? inks[0] : 'var(--line)';
+          check?.verdict === 'unsupported'
+            ? 'var(--critic)'
+            : check?.verdict === 'unchecked'
+              ? NOT_CHECKED
+              : check?.verdict === 'proved'
+                ? inks[0]
+                : 'var(--line)';
         const second = check?.verdict === 'proved' ? inks[1] : undefined;
         return (
           <span

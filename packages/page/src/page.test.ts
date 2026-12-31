@@ -6,6 +6,7 @@ import {
   exportWithSources,
   findQuote,
   joinPassages,
+  linesOf,
   parsePage,
   removeUnsupported,
   sentencesOf,
@@ -134,15 +135,34 @@ void test('numbers written as words and numbers from the task are fine', () => {
   );
 });
 
-void test('a sentence the critic skipped is matched to its cited passage', () => {
-  const [proved, unknown] = checkSentences(
+void test('a sentence the critic skipped is never called proved', () => {
+  const [similar, unknown] = checkSentences(
     sentencesOf(parsePage('A faulty machine is replaced for the first 14 days [2]. We love coffee [2].')),
     [],
     PASSAGES,
     '',
   );
-  assert.equal(proved?.verdict, 'proved');
+  assert.equal(similar?.verdict, 'unchecked');
+  assert.equal(similar?.proofs.length, 1);
   assert.equal(unknown?.verdict, 'unsupported');
+});
+
+void test('a wrong quote from the critic does not prove a sentence that only looks similar', () => {
+  const result = check('A faulty machine is replaced for the first 14 days [2].', {
+    proofs: [{ passage: 2, quote: 'We always bring a new one tomorrow' }],
+  });
+  assert.equal(result.verdict, 'unchecked');
+});
+
+void test('one good cell does not prove a whole table row', () => {
+  const [row] = checkSentences(
+    sentencesOf(parsePage('| Benefit | Small | Large |\n|---|---|---|\n| Delivery cost | Standard shipping 4.90 euros per order | Free delivery every week | [1]')),
+    [],
+    PASSAGES,
+    '',
+  );
+  assert.equal(row?.verdict, 'unsupported');
+  assert.equal(row?.note, '“Free delivery every week” was not found in the source.');
 });
 
 void test('a sentence that joins facts from one passage gets a proof for each fact', () => {
@@ -184,6 +204,15 @@ void test('the export lists each source once', () => {
   );
 });
 
+void test('the export says which sources nobody checked', () => {
+  const proofs = [{ passage: 1, quote: 'Standard shipping costs 4.90 euros' }];
+  const text = exportWithSources(
+    { markdown: 'Shipping costs 4.90 euros [1].', checks: [{ sentence: 1, verdict: 'unchecked', proofs, note: '' }] },
+    PASSAGES,
+  );
+  assert.match(text, /euros" \(not checked\)$/);
+});
+
 void test('two versions are compared sentence by sentence', () => {
   assert.deepEqual(compareVersions('# A\n\nOne. Two. Three.', '# B\n\nOne. Two and a half. Three.'), [
     { kind: 'same', text: 'One.' },
@@ -198,4 +227,15 @@ void test('passages that overlap are joined back into one document', () => {
     joinPassages(['First part. The label is free.', 'The label is free. Second part.', 'Third part.']),
     'First part. The label is free. Second part.\n\nThird part.',
   );
+});
+
+void test('a document is read into lines that can be quoted', () => {
+  assert.deepEqual(linesOf(PASSAGES.slice(0, 1)), [
+    { passage: 1, quote: 'Standard shipping costs 4.90 euros.' },
+    { passage: 1, quote: 'Orders over 60 euros ship free of charge\ninside the country.' },
+  ]);
+  const text = '# Hours\nOpen every day\n- Monday 9 to 5\n- Sunday closed\n\n1. Call us\n2. Come by';
+  const quotes = linesOf([{ number: 1, documentId: 'hours', documentTitle: 'Hours', text }]).map(({ quote }) => quote);
+  assert.deepEqual(quotes, ['Open every day', '- Monday 9 to 5', '- Sunday closed', '1. Call us', '2. Come by']);
+  assert.ok(quotes.every((quote) => findQuote(text, quote)));
 });

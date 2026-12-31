@@ -126,6 +126,7 @@ export const api = {
 
     change: (id: string, request: string) => send<{ status: TaskStatus }>(`/api/tasks/${id}/changes`, { request }),
     approve: (id: string) => send<{ status: TaskStatus }>(`/api/tasks/${id}/approval`),
+    check: (id: string) => send<Run>(`/api/tasks/${id}/check`),
     cleanUp: (id: string) => send<Run>(`/api/tasks/${id}/cleanup`),
   },
 

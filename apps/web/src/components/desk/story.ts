@@ -15,10 +15,13 @@ const MAX_NOTES = 4;
 
 const count = (amount: number, one: string, many = `${one}s`): string => `${amount} ${amount === 1 ? one : many}`;
 
-export function provenOf(draft: Draft): { proven: number; total: number; unsupported: number } {
+type Tally = { proven: number; total: number; unsupported: number; unchecked: number };
+
+export function provenOf(draft: Draft): Tally {
   const checks = (draft.checks ?? []).filter(({ verdict }) => verdict !== 'plain');
   const unsupported = checks.filter(({ verdict }) => verdict === 'unsupported').length;
-  return { proven: checks.length - unsupported, total: checks.length, unsupported };
+  const unchecked = checks.filter(({ verdict }) => verdict === 'unchecked').length;
+  return { proven: checks.length - unsupported - unchecked, total: checks.length, unsupported, unchecked };
 }
 
 function memoryMoment({ task }: Run): Moment[] {
@@ -72,18 +75,22 @@ function draftMoments(draft: Draft, isLast: boolean, step: string | null): Momen
     version,
   });
   if (checks) {
-    const { proven, total, unsupported } = provenOf(draft);
+    const { proven, total, unsupported, unchecked } = provenOf(draft);
     const notes = checks.filter(({ verdict }) => verdict === 'unsupported').map(({ note }) => note);
     const sentBack = !isLast && unsupported + Number((score ?? 10) < 7) > 0;
     moments.push({
       key: `check-${version}`,
       actor: 'Critic',
-      title: `${proven} of ${total} sentences have a source${sentBack ? ', sent back' : ''}`,
+      title:
+        proven === 0 && unchecked > 0
+          ? 'Could not check the page'
+          : `${proven} of ${total} sentences have a source${sentBack ? ', sent back' : ''}`,
       details: [
         ...(score === null ? [] : [`Score ${score} of 10.`]),
+        ...(unchecked > 0 ? [`${count(unchecked, 'sentence')} not checked.`] : []),
         ...(unsupported > 0 ? notes.slice(0, MAX_NOTES) : feedback ? [feedback] : []),
       ],
-      state: unsupported > 0 ? 'problem' : 'done',
+      state: unsupported + unchecked > 0 ? 'problem' : 'done',
       version,
     });
   } else if (isLast && step === 'critic') {

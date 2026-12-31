@@ -1,3 +1,4 @@
+import { CELL_SEPARATOR } from './parse.js';
 import type { Check, Passage, Proof, Sentence } from './types.js';
 
 const MIN_OVERLAP = 0.6;
@@ -90,6 +91,16 @@ function matchingSentences(claim: string, passage: Passage): Proof[] {
   return covered.size / wanted.size >= MIN_OVERLAP ? proofs : [];
 }
 
+function cellWithoutSource(row: string, proofs: Proof[]): string | null {
+  const known = new Set(wordsOf(proofs.map(({ quote }) => quote).join(' ')));
+  const [, ...cells] = row.split(CELL_SEPARATOR);
+  const isMissing = (cell: string): boolean => {
+    const words = [...new Set(wordsOf(cell))];
+    return words.length > 0 && words.filter((word) => known.has(word)).length / words.length < MIN_OVERLAP;
+  };
+  return cells.find(isMissing) ?? null;
+}
+
 function confirmProof(proof: Proof, passages: Passage[]): Proof[] {
   const ordered = [...passages].sort(
     (a, b) => Number(b.number === proof.passage) - Number(a.number === proof.passage),
@@ -160,7 +171,10 @@ function checkSentence(
   const stray = unknownNumber(sentence.text, [...evidence, task]);
   if (stray) return result('unsupported', proofs, `The number ${stray} is not in the source.`);
 
-  if (proofs.length > 0) return result('proved', proofs, '');
+  if (confirmed.length > 0) return result('proved', confirmed, '');
+  const missing = cellWithoutSource(sentence.text, proofs);
+  if (proofs.length > 0 && missing) return result('unsupported', proofs, `“${missing}” was not found in the source.`);
+  if (proofs.length > 0) return result('unchecked', proofs, 'The critic did not check this. The words only look alike.');
   if (finding?.verdict === 'plain') return result('plain', [], '');
   return result('unsupported', [], 'No matching words were found in the documents.');
 }

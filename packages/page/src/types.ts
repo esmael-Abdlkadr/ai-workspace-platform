@@ -7,7 +7,7 @@ export type Passage = {
 
 export type Proof = { passage: number; quote: string };
 
-export type Verdict = 'proved' | 'unsupported' | 'plain';
+export type Verdict = 'proved' | 'unchecked' | 'unsupported' | 'plain';
 
 export type Check = {
   sentence: number;

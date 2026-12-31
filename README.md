@@ -48,7 +48,7 @@ flowchart LR
   M --> N
 ```
 
-**How the proof works.** The critic must give the exact words for each sentence. Code then checks that these words are really in the document, and that each number in the sentence is in the source too. When the words are not there, the sentence is marked, whatever the model says.
+**How the proof works.** The lines of the documents are numbered, and the critic must point to the lines that prove each sentence. Code then takes the exact words from the document itself, and checks that each number in the sentence is in the source too. When a number is not there, the sentence is marked, whatever the model says. When the critic gives no usable answer, it is asked once more. Sentences it still did not check are shown as "not checked", never as proved, and you can check them again with one click.
 
 The writer gets at most 3 tries before the page comes to you. If a sentence still has no source, you see it in red and can remove it with one click.
 
@@ -105,7 +105,7 @@ The tests use fake models, so they need no keys and cost nothing. The agent test
 
 ## Limits of the public demo
 
-- Each visitor gets 3 agent runs, 4 change requests, 20 messages and 5 new documents a day. There is also a daily limit for everyone together. Set `DEMO_LIMITS=off` in your own copy.
+- Each visitor gets 3 agent runs, 4 change requests, 6 new checks, 20 messages and 5 new documents a day. There is also a daily limit for everyone together. Set `DEMO_LIMITS=off` in your own copy.
 - Guest workspaces are deleted after 2 days.
 - The proof shows where the words come from. A model still decides if they mean the same, so read an important page before you use it.
 - Publishing to Notion works only when you add your own Notion key. It is off in the demo and was not tested in this version.

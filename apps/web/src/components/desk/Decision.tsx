@@ -5,16 +5,34 @@ import { ArrowUp, Check, Loader2 } from 'lucide-react';
 
 type Props = {
   unsupported: number;
+  unchecked: number;
   busy: boolean;
   error: string | null;
   onApprove: () => void;
   firstRequest: string;
   onChange: (request: string) => void;
+  onCheck: () => Promise<void>;
   onCleanUp: () => void;
 };
 
-export function Decision({ unsupported, busy, error, firstRequest, onApprove, onChange, onCleanUp }: Props) {
+export function Decision({
+  unsupported,
+  unchecked,
+  busy,
+  error,
+  firstRequest,
+  onApprove,
+  onChange,
+  onCheck,
+  onCleanUp,
+}: Props) {
   const [request, setRequest] = useState(firstRequest);
+  const [checking, setChecking] = useState(false);
+  const check = async () => {
+    setChecking(true);
+    await onCheck();
+    setChecking(false);
+  };
   const canSend = request.trim().length >= 3 && !busy;
 
   const send = (event: React.FormEvent) => {
@@ -41,6 +59,21 @@ export function Decision({ unsupported, busy, error, firstRequest, onApprove, on
             className="font-medium underline underline-offset-4 disabled:opacity-50"
           >
             Remove {unsupported === 1 ? 'it' : 'them'}
+          </button>
+        </p>
+      )}
+      {unchecked > 0 && (
+        <p className="mb-2.5 text-sm">
+          <span className="font-medium">
+            {unchecked} {unchecked === 1 ? 'sentence is' : 'sentences are'} not checked.
+          </span>{' '}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void check()}
+            className="font-medium underline underline-offset-4 disabled:opacity-50"
+          >
+            {checking ? 'Checking' : 'Check again'}
           </button>
         </p>
       )}
