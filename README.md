@@ -4,7 +4,11 @@ AI agents turn your documents into a page, and every sentence shows the words it
 
 **Try it: [ai-workspace-platform-gilt.vercel.app](https://ai-workspace-platform-gilt.vercel.app)**. No account needed. The demo opens a workspace for a made-up coffee shop, with a finished page and a page that waits for you.
 
-![A sentence and the words it came from](docs/proof.png)
+## Watch the video
+
+[![Watch the video](docs/video.jpg)](https://ai-workspace-platform-gilt.vercel.app/ai-workspace.mp4)
+
+Six minutes, with a voice and text on the screen. The app in it is real: you see the agents work live, and then once more in slow motion.
 
 ## What it does
 
@@ -13,9 +17,11 @@ AI agents turn your documents into a page, and every sentence shows the words it
 - **You decide.** The agents stop and wait. Approve the page, or say what to change. Old versions stay, and you can compare them.
 - **It remembers your style.** When you ask for changes, it can learn a rule and use it on the next page. You can add, read and delete the rules.
 - **Ask your documents.** You get an answer with its sources. If the documents do not have the answer, it says so.
-- **Take the page with you.** Copy it, download it with or without sources, or print it.
+- **Take the page with you.** Copy the text, download the page with its sources, or print it.
 
 Documents can be a PDF, a web page or plain text.
+
+![A sentence and the words it came from](docs/proof.png)
 
 ### A sentence without a source is marked in red
 

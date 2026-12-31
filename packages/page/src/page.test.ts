@@ -44,7 +44,7 @@ function check(text: string, change: Partial<CriticFinding>, task = ''): ReturnT
   return result;
 }
 
-test('a page is read into titles, sentences, lists and tables', () => {
+void test('a page is read into titles, sentences, lists and tables', () => {
   const page = parsePage(
     [
       '# Shipping **help**',
@@ -75,24 +75,24 @@ test('a page is read into titles, sentences, lists and tables', () => {
   ]);
 });
 
-test('abbreviations and prices do not cut a sentence', () => {
+void test('abbreviations and prices do not cut a sentence', () => {
   const texts = sentencesOf(parsePage('Bring a form, e.g. Form A. It costs 4.90 euros. Done.')).map(({ text }) => text);
   assert.deepEqual(texts, ['Bring a form, e.g. Form A.', 'It costs 4.90 euros.', 'Done.']);
 });
 
-test('a table row that ends with its sources stays in the table', () => {
+void test('a table row that ends with its sources stays in the table', () => {
   const page = parsePage('| Order | Price |\n|---|---|\n| 20 kilos | 5 euros | [1][2]');
   assert.equal(page.length, 1);
   const [row] = sentencesOf(page);
   assert.deepEqual([row?.text, row?.cites], ['20 kilos | 5 euros', [1, 2]]);
 });
 
-test('a half written page can be read', () => {
+void test('a half written page can be read', () => {
   assert.deepEqual(parsePage('# Title\n\nFirst sentence [1]. Second sen').length, 2);
   assert.deepEqual(parsePage(''), []);
 });
 
-test('a quote is found across line breaks and other dashes', () => {
+void test('a quote is found across line breaks and other dashes', () => {
   const text = PASSAGES[0]?.text ?? '';
   const span = findQuote(text, 'orders over 60 euros ship free of charge inside the country');
   assert.ok(span);
@@ -101,7 +101,7 @@ test('a quote is found across line breaks and other dashes', () => {
   assert.equal(findQuote(text, 'Shipping is always free'), null);
 });
 
-test('a proof always holds the real words of the document', () => {
+void test('a proof always holds the real words of the document', () => {
   const result = check('Standard delivery is 4.90 euros [2].', {
     proofs: [{ passage: 2, quote: 'standard shipping costs 4.90 EUROS.' }],
   });
@@ -109,7 +109,7 @@ test('a proof always holds the real words of the document', () => {
   assert.deepEqual(result.proofs, [{ passage: 1, quote: 'Standard shipping costs 4.90 euros' }]);
 });
 
-test('an invented quote is not accepted', () => {
+void test('an invented quote is not accepted', () => {
   const result = check('Express delivery arrives by drone [1].', {
     proofs: [{ passage: 1, quote: 'Drones bring express parcels' }],
   });
@@ -117,7 +117,7 @@ test('an invented quote is not accepted', () => {
   assert.deepEqual(result.proofs, []);
 });
 
-test('a number that is not in the source is caught even when the critic missed it', () => {
+void test('a number that is not in the source is caught even when the critic missed it', () => {
   const result = check('Orders over 50 euros ship free inside the country [1].', {
     proofs: [{ passage: 1, quote: 'Orders over 60 euros ship free of charge inside the country' }],
   });
@@ -125,7 +125,7 @@ test('a number that is not in the source is caught even when the critic missed i
   assert.equal(result.note, 'The number 50 is not in the source.');
 });
 
-test('numbers written as words and numbers from the task are fine', () => {
+void test('numbers written as words and numbers from the task are fine', () => {
   const quote = 'Coffee machines have a two-year warranty';
   assert.equal(check('Machines have a 2-year warranty [2].', { proofs: [{ passage: 2, quote }] }).verdict, 'proved');
   assert.equal(
@@ -134,7 +134,7 @@ test('numbers written as words and numbers from the task are fine', () => {
   );
 });
 
-test('a sentence the critic skipped is matched to its cited passage', () => {
+void test('a sentence the critic skipped is matched to its cited passage', () => {
   const [proved, unknown] = checkSentences(
     sentencesOf(parsePage('A faulty machine is replaced for the first 14 days [2]. We love coffee [2].')),
     [],
@@ -145,7 +145,7 @@ test('a sentence the critic skipped is matched to its cited passage', () => {
   assert.equal(unknown?.verdict, 'unsupported');
 });
 
-test('a sentence that joins facts from one passage gets a proof for each fact', () => {
+void test('a sentence that joins facts from one passage gets a proof for each fact', () => {
   const result = check('Standard shipping costs 4.90 euros, and orders over 60 euros ship free of charge [1].', {
     proofs: [{ passage: 1, quote: 'Standard shipping costs 4.90 euros and orders over 60 euros ship free of charge' }],
   });
@@ -154,7 +154,7 @@ test('a sentence that joins facts from one passage gets a proof for each fact', 
   assert.ok(result.proofs.some(({ quote }) => quote.includes('60')));
 });
 
-test('removing unsupported sentences keeps the other proofs in place', () => {
+void test('removing unsupported sentences keeps the other proofs in place', () => {
   const markdown = '# Help\n\nWe love you. Shipping costs 4.90 euros [1].\n\n## Gifts\n\nGifts are free.\n\n## Machines\n\n- Two-year warranty [2]';
   const checks = [
     { sentence: 1, verdict: 'unsupported' as const, proofs: [], note: '' },
@@ -169,7 +169,7 @@ test('removing unsupported sentences keeps the other proofs in place', () => {
   assert.deepEqual(sentencesOf(parsePage(result.markdown)).map(({ cites }) => cites), [[1], [2]]);
 });
 
-test('the export lists each source once', () => {
+void test('the export lists each source once', () => {
   const proofs = [{ passage: 1, quote: 'Standard shipping costs 4.90 euros' }];
   const text = exportWithSources(
     {
@@ -184,7 +184,7 @@ test('the export lists each source once', () => {
   );
 });
 
-test('two versions are compared sentence by sentence', () => {
+void test('two versions are compared sentence by sentence', () => {
   assert.deepEqual(compareVersions('# A\n\nOne. Two. Three.', '# B\n\nOne. Two and a half. Three.'), [
     { kind: 'same', text: 'One.' },
     { kind: 'removed', text: 'Two.' },
@@ -193,7 +193,7 @@ test('two versions are compared sentence by sentence', () => {
   ]);
 });
 
-test('passages that overlap are joined back into one document', () => {
+void test('passages that overlap are joined back into one document', () => {
   assert.equal(
     joinPassages(['First part. The label is free.', 'The label is free. Second part.', 'Third part.']),
     'First part. The label is free. Second part.\n\nThird part.',
