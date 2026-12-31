@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { ExternalLink, Copy, Check, FileText, Download } from 'lucide-react';
 
 type Props = { result: string; notionPageUrl: string | null; title?: string };
@@ -20,12 +21,16 @@ function slugify(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60);
 }
 
+function escapeHtml(text: string) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function markdownToPrintHtml(markdown: string, title: string) {
   return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8"/>
-<title>${title}</title>
+<title>${escapeHtml(title)}</title>
 <style>
   body { font-family: Georgia, serif; max-width: 740px; margin: 40px auto; padding: 0 24px; color: #111; line-height: 1.7; }
   h1 { font-size: 2em; margin-bottom: 0.25em; }
@@ -41,7 +46,7 @@ function markdownToPrintHtml(markdown: string, title: string) {
 </style>
 </head>
 <body>
-<pre style="white-space:pre-wrap;font-family:Georgia,serif">${markdown.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+<pre style="white-space:pre-wrap;font-family:Georgia,serif">${escapeHtml(markdown)}</pre>
 </body>
 </html>`;
 }
@@ -89,7 +94,7 @@ export function ResultCard({ result, notionPageUrl, title = 'document' }: Props)
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all hover:opacity-80"
-              style={{ background: 'var(--accent-dim)', color: 'var(--accent-hover)', border: '1px solid var(--accent)30' }}
+              style={{ background: 'var(--accent-dim)', color: 'var(--accent-hover)', border: '1px solid var(--border)' }}
             >
               <ExternalLink className="h-3 w-3" />
               Notion
@@ -125,21 +130,8 @@ export function ResultCard({ result, notionPageUrl, title = 'document' }: Props)
       </div>
 
       <div className="overflow-y-auto p-5" style={{ maxHeight: '60vh' }}>
-        <style>{`
-          .result-prose h1, .result-prose h2, .result-prose h3 { color: var(--text-primary); font-weight: 600; margin-top: 1.5em; margin-bottom: 0.5em; }
-          .result-prose h1 { font-size: 1.25em; }
-          .result-prose h2 { font-size: 1.1em; }
-          .result-prose h3 { font-size: 1em; color: var(--accent-hover); }
-          .result-prose p { color: var(--text-secondary); line-height: 1.7; margin-bottom: 0.75em; }
-          .result-prose ul, .result-prose ol { color: var(--text-secondary); padding-left: 1.25em; }
-          .result-prose li { margin-bottom: 0.25em; }
-          .result-prose strong { color: var(--text-primary); font-weight: 600; }
-          .result-prose code { background: var(--surface-3); color: var(--accent-hover); padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.85em; }
-          .result-prose blockquote { border-left: 2px solid var(--accent); padding-left: 1em; color: var(--text-muted); }
-          .result-prose hr { border-color: var(--border); }
-        `}</style>
-        <div className="result-prose">
-          <ReactMarkdown>{result}</ReactMarkdown>
+        <div className="markdown">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{result}</ReactMarkdown>
         </div>
       </div>
     </div>

@@ -1,12 +1,16 @@
 import { z } from 'zod';
 import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { createTask, listTasks, getWorkspaceByIdAndUser } from '@workspace/db';
 import { WorkflowRunner } from '@workspace/agents';
 import { auth } from '@/lib/auth';
-import { ok, created, badRequest, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { limitMessage } from '@/lib/limits';
+import { ok, created, badRequest, unauthorized, forbidden, failure, limitReached } from '@/lib/api-response';
+
+export const maxDuration = 300;
 
 const CreateTaskSchema = z.object({
-  prompt: z.string().min(1),
+  prompt: z.string().trim().min(1).max(1000),
   workspaceId: z.string().uuid(),
 });
 
@@ -29,13 +33,15 @@ export async function POST(request: Request) {
     const workspace = await getWorkspaceByIdAndUser(workspaceId, session.user.id);
     if (!workspace) return forbidden('Workspace not found or access denied');
 
+    const limited = await limitMessage('agents');
+    if (limited) return limitReached(limited);
+
     const task = await createTask({ prompt, workspaceId });
-    const runner = new WorkflowRunner();
-    runner.run(prompt, workspaceId, task.id).catch(() => undefined);
+    after(() => new WorkflowRunner().run(prompt, workspaceId, task.id));
 
     return created({ taskId: task.id, status: task.status });
-  } catch {
-    return serverError();
+  } catch (err) {
+    return failure(err, 'Something went wrong. Please try again.');
   }
 }
 
@@ -56,7 +62,7 @@ export async function GET(request: Request) {
 
     const tasks = await listTasks(parsed.data.workspaceId, parsed.data.limit);
     return ok({ tasks });
-  } catch {
-    return serverError();
+  } catch (err) {
+    return failure(err, 'Something went wrong. Please try again.');
   }
 }

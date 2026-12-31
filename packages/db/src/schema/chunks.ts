@@ -15,12 +15,7 @@ export const chunks = pgTable(
     metadata: jsonb('metadata').default({}).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => ({
-    embeddingIdx: index('chunks_embedding_idx').using(
-      'ivfflat',
-      table.embedding.op('vector_cosine_ops'),
-    ),
-  }),
+  (table) => [index('chunks_document_idx').on(table.documentId)],
 );
 
 export type Chunk = typeof chunks.$inferSelect;

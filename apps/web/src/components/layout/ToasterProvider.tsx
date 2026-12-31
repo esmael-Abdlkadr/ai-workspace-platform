@@ -9,24 +9,24 @@ export function ToasterProvider() {
       toastOptions={{
         duration: 3500,
         style: {
-          background: '#1a1a24',
-          color: '#f0f0f8',
-          border: '1px solid #2a2a38',
+          background: 'var(--surface)',
+          color: 'var(--text-primary)',
+          border: '1px solid var(--border)',
           borderRadius: '12px',
           fontSize: '13px',
           padding: '12px 16px',
-          boxShadow: '0 16px 40px #00000050',
+          boxShadow: '0 12px 32px rgba(22,33,28,0.16)',
         },
         success: {
-          iconTheme: { primary: '#22d3a0', secondary: '#1a1a24' },
+          iconTheme: { primary: 'var(--success)', secondary: 'var(--surface)' },
           style: {
-            border: '1px solid #22d3a030',
+            border: '1px solid var(--border)',
           },
         },
         error: {
-          iconTheme: { primary: '#f43f5e', secondary: '#1a1a24' },
+          iconTheme: { primary: 'var(--danger)', secondary: 'var(--surface)' },
           style: {
-            border: '1px solid #f43f5e30',
+            border: '1px solid var(--border)',
           },
         },
       }}

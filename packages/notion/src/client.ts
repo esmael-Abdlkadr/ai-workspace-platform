@@ -3,6 +3,10 @@ import { Client, APIResponseError } from '@notionhq/client';
 const MAX_RETRIES = 3;
 const BASE_BACKOFF_MS = 1000;
 
+export function isNotionConfigured(): boolean {
+  return Boolean(process.env['NOTION_API_KEY'] && process.env['NOTION_DEFAULT_DATABASE_ID']);
+}
+
 export function getNotionClient(): Client {
   const auth = process.env['NOTION_API_KEY'];
   if (!auth) throw new Error('NOTION_API_KEY environment variable is required');

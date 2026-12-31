@@ -9,6 +9,8 @@ export async function keywordSearch(
 ): Promise<KeywordSearchRow[]> {
   logger.debug({ workspaceId, topK }, 'Running keyword search');
 
+  const anyWord = sql`replace(plainto_tsquery('english', ${query})::text, '&', '|')::tsquery`;
+
   const rows = await db.execute<{
     id: string;
     document_id: string;
@@ -26,13 +28,13 @@ export async function keywordSearch(
       c.chunk_index,
       c.metadata,
       c.created_at,
-      ts_rank(to_tsvector('english', c.content), plainto_tsquery('english', ${query})) AS keyword_score,
+      ts_rank(to_tsvector('english', c.content), ${anyWord}) AS keyword_score,
       d.title AS source
     FROM chunks c
     JOIN documents d ON d.id = c.document_id
     WHERE d.workspace_id = ${workspaceId}
       AND d.status = 'complete'
-      AND to_tsvector('english', c.content) @@ plainto_tsquery('english', ${query})
+      AND to_tsvector('english', c.content) @@ ${anyWord}
     ORDER BY keyword_score DESC
     LIMIT ${topK}
   `);

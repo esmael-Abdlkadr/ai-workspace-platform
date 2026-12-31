@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { ChevronDown, FileText } from 'lucide-react';
 
 export type Source = {
+  number: number;
   documentTitle: string;
   chunkText: string;
   source: string;
   score: number;
 };
 
-export function SourceCard({ source, index }: { source: Source; index: number }) {
+export function SourceCard({ source }: { source: Source }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -27,7 +28,7 @@ export function SourceCard({ source, index }: { source: Source; index: number })
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold"
           style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}
         >
-          {index}
+          {source.number}
         </span>
         <FileText size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
         <span className="flex-1 truncate text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>

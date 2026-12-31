@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { headers } from 'next/headers';
 import { searchLongTermMemory, getWorkspaceByIdAndUser } from '@workspace/db';
-import { embedTexts } from '@workspace/rag';
+import { embedQuery } from '@workspace/rag';
 import { auth } from '@/lib/auth';
-import { ok, badRequest, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { limitMessage } from '@/lib/limits';
+import { ok, badRequest, unauthorized, forbidden, failure, limitReached } from '@/lib/api-response';
 
 const MemorySchema = z.object({
-  query: z.string().min(1),
+  query: z.string().trim().min(1).max(500),
   workspaceId: z.string().uuid(),
   limit: z.coerce.number().int().min(1).max(20).default(5),
 });
@@ -29,12 +30,13 @@ export async function GET(request: Request) {
     const workspace = await getWorkspaceByIdAndUser(workspaceId, session.user.id);
     if (!workspace) return forbidden('Workspace not found or access denied');
 
-    const [embedding] = await embedTexts([query]);
-    if (!embedding) return serverError('Failed to embed query');
+    const limited = await limitMessage('search');
+    if (limited) return limitReached(limited);
 
+    const embedding = await embedQuery(query);
     const memories = await searchLongTermMemory(embedding, workspaceId, limit);
     return ok({ memories });
-  } catch {
-    return serverError();
+  } catch (err) {
+    return failure(err, 'Something went wrong. Please try again.');
   }
 }

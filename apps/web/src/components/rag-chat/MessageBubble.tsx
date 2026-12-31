@@ -1,6 +1,7 @@
 'use client';
 
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { SourceCard, type Source } from './SourceCard';
 
 type Props = {
@@ -18,7 +19,7 @@ export function MessageBubble({ role, content, sources, isStreaming }: Props) {
       {!isUser && (
         <div
           className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-          style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)' }}
+          style={{ background: 'var(--accent)' }}
         >
           AI
         </div>
@@ -30,7 +31,7 @@ export function MessageBubble({ role, content, sources, isStreaming }: Props) {
           style={
             isUser
               ? {
-                  background: 'linear-gradient(135deg, #7c6ff7, #9d98ff)',
+                  background: 'var(--accent)',
                   color: '#fff',
                   borderBottomRightRadius: '4px',
                 }
@@ -45,8 +46,8 @@ export function MessageBubble({ role, content, sources, isStreaming }: Props) {
           {isUser ? (
             <p style={{ whiteSpace: 'pre-wrap' }}>{content}</p>
           ) : (
-            <div className="prose prose-sm max-w-none prose-invert">
-              <ReactMarkdown>{content}</ReactMarkdown>
+            <div className="markdown">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
             </div>
           )}
           {isStreaming && (
@@ -62,8 +63,8 @@ export function MessageBubble({ role, content, sources, isStreaming }: Props) {
             <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
               Sources
             </p>
-            {sources.map((s, i) => (
-              <SourceCard key={i} source={s} index={i + 1} />
+            {sources.map((source) => (
+              <SourceCard key={source.number} source={source} />
             ))}
           </div>
         )}

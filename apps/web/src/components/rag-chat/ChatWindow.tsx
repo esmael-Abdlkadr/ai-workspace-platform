@@ -18,9 +18,9 @@ type Props = {
 };
 
 const LOADING_STEPS = [
-  'Searching knowledge base…',
-  'Reranking results…',
-  'Generating answer…',
+  'Searching your documents…',
+  'Picking the best passages…',
+  'Writing the answer…',
 ];
 
 export function ChatWindow({ conversationId, workspaceName }: Props) {
@@ -30,11 +30,11 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
   const [loadingStep, setLoadingStep] = useState(0);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const stepTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (!conversationId) { setMessages([]); return; }
+    setMessages([]);
+    if (!conversationId) return;
     setLoadingHistory(true);
     fetch(`/api/conversations/${conversationId}/messages`)
       .then((r) => r.json())
@@ -47,9 +47,9 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
           content: m.content,
           sources: m.sources ?? [],
         }));
-        setMessages(msgs);
+        setMessages((justSent) => [...msgs, ...justSent]);
       })
-      .catch(() => setMessages([]))
+      .catch(() => undefined)
       .finally(() => setLoadingHistory(false));
   }, [conversationId]);
 
@@ -73,10 +73,10 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
     }
   };
 
-  const handleSend = async () => {
-    if (!input.trim() || !conversationId || isLoading) return;
+  const send = async (text: string) => {
+    const userContent = text.trim();
+    if (!userContent || !conversationId || isLoading) return;
 
-    const userContent = input.trim();
     setInput('');
 
     const userMsg: ChatMessage = {
@@ -113,7 +113,7 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
       const errorMsg: ChatMessage = {
         id: `err-${Date.now()}`,
         role: 'assistant',
-        content: `Sorry, something went wrong: ${(err as Error).message}`,
+        content: `${(err as Error).message}`,
         sources: [],
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -126,7 +126,7 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      void handleSend();
+      void send(input);
     }
   };
 
@@ -141,10 +141,10 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
         </div>
         <div>
           <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
-            RAG Chat
+            Ask your documents
           </h2>
           <p className="mt-1 max-w-sm text-sm" style={{ color: 'var(--text-secondary)' }}>
-            Select a workspace and start a conversation to chat with your ingested documents.
+            Select a workspace and start a conversation to ask about your documents.
           </p>
         </div>
       </div>
@@ -153,7 +153,6 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      {/* Header */}
       <div
         className="flex items-center gap-3 px-5 py-3.5"
         style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--surface)' }}
@@ -161,22 +160,19 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
         <div
           className="h-2 w-2 rounded-full"
           style={{
-            background: isLoading ? '#f59e0b' : '#22c55e',
-            boxShadow: `0 0 6px ${isLoading ? '#f59e0b' : '#22c55e'}`,
+            background: isLoading ? 'var(--warning)' : 'var(--success)',
           }}
         />
         <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
           {workspaceName ?? 'Workspace Chat'}
         </span>
         {isLoading && (
-          <span className="ml-auto flex items-center gap-1.5 text-xs font-medium" style={{ color: '#a78bfa' }}>
+          <span className="ml-auto flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--accent)' }}>
             <Loader2 size={12} className="animate-spin" />
             {LOADING_STEPS[loadingStep]}
           </span>
         )}
       </div>
-
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto px-5 py-5">
         {loadingHistory ? (
           <div className="flex items-center justify-center py-20">
@@ -189,17 +185,17 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
               Ask anything about your documents
             </p>
             <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-              The AI will search your knowledge base and cite its sources
+              Each answer shows the passages it came from
             </p>
             <div className="mt-6 grid gap-2 text-left">
               {[
-                'Summarize the key concepts in my documents',
-                'What does the research say about RAG?',
-                'Explain the main findings',
+                'How long do I have to return a bag of coffee?',
+                'What does a cafe get for 60 kilos a month?',
+                'Who won the last World Cup?',
               ].map((suggestion) => (
                 <button
                   key={suggestion}
-                  onClick={() => { setInput(suggestion); textareaRef.current?.focus(); }}
+                  onClick={() => void send(suggestion)}
                   className="rounded-xl px-4 py-2.5 text-xs transition-all hover:opacity-80"
                   style={{
                     background: 'var(--surface)',
@@ -229,16 +225,16 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
               <div className="flex items-start gap-3">
                 <div
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-                  style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)', color: '#fff' }}
+                  style={{ background: 'var(--accent)', color: '#fff' }}
                 >
                   AI
                 </div>
                 <div
                   className="flex items-center gap-2.5 rounded-2xl rounded-bl-sm px-4 py-3"
-                  style={{ background: 'var(--surface-elevated, #1e1e2e)', border: '1px solid #3b3b52' }}
+                  style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}
                 >
-                  <Loader2 size={13} className="animate-spin" style={{ color: '#a78bfa' }} />
-                  <span className="text-sm font-medium" style={{ color: '#c4b5fd' }}>
+                  <Loader2 size={13} className="animate-spin" style={{ color: 'var(--accent)' }} />
+                  <span className="text-sm font-medium" style={{ color: 'var(--accent)' }}>
                     {LOADING_STEPS[loadingStep]}
                   </span>
                 </div>
@@ -248,26 +244,23 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
         )}
         <div ref={bottomRef} />
       </div>
-
-      {/* Input */}
       <div className="px-5 pb-5 pt-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
         <div
           className="flex items-end gap-3 rounded-2xl px-4 py-3"
           style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
         >
           <textarea
-            ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask about your documents… (Enter to send, Shift+Enter for newline)"
+            placeholder="Ask about your documents…"
             rows={1}
             disabled={isLoading}
             className="flex-1 resize-none bg-transparent text-sm outline-none disabled:opacity-50"
             style={{ color: 'var(--text-primary)', maxHeight: '120px', overflowY: 'auto' }}
           />
           <button
-            onClick={() => void handleSend()}
+            onClick={() => void send(input)}
             disabled={!input.trim() || isLoading}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all disabled:opacity-40"
             style={{ background: 'var(--accent)', color: '#fff' }}
@@ -278,7 +271,7 @@ export function ChatWindow({ conversationId, workspaceName }: Props) {
           </button>
         </div>
         <p className="mt-2 text-center text-[10px]" style={{ color: 'var(--text-muted)' }}>
-          Answers grounded in your workspace documents
+          Answers use only the documents in this workspace
         </p>
       </div>
     </div>

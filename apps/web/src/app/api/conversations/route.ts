@@ -6,7 +6,7 @@ import {
   listConversations,
   getWorkspaceByIdAndUser,
 } from '@workspace/db';
-import { ok, created, badRequest, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { ok, created, badRequest, unauthorized, forbidden, failure } from '@/lib/api-response';
 
 const ListSchema = z.object({
   workspaceId: z.string().uuid(),
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
     const conversations = await listConversations(parsed.data.workspaceId, session.user.id);
     return ok({ conversations });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to list conversations');
+    return failure(err, 'Failed to list conversations');
   }
 }
 
@@ -54,6 +54,6 @@ export async function POST(request: Request) {
 
     return created({ conversation });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to create conversation');
+    return failure(err, 'Failed to create conversation');
   }
 }

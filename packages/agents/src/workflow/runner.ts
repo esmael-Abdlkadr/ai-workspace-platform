@@ -1,5 +1,5 @@
 import { logger, createTask, completeTask, failTask, updateTask, saveNotionReference, type Task } from '@workspace/db';
-import { NotionPublisher } from '@workspace/notion';
+import { NotionPublisher, isNotionConfigured } from '@workspace/notion';
 import { compiledGraph } from './graph.js';
 import type { WorkflowState } from './state.js';
 
@@ -38,6 +38,7 @@ export class WorkflowRunner {
           'WorkflowRunner complete',
         );
         const completedTask = await completeTask(task.id, finalState.finalDocument);
+        if (!isNotionConfigured()) return completedTask;
 
         try {
           const publisher = new NotionPublisher();

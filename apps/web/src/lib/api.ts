@@ -6,6 +6,8 @@ export type Workspace = {
   createdAt: string;
 };
 
+export type Review = { score: number; feedback: string };
+
 export type Task = {
   id: string;
   workspaceId: string;
@@ -14,6 +16,7 @@ export type Task = {
   result: string | null;
   currentStep: string | null;
   notionPageUrl: string | null;
+  reviews: Review[];
   errorMessage: string | null;
   createdAt: string;
   completedAt: string | null;

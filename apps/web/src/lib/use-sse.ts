@@ -1,60 +1,48 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
-import type { TaskStatus } from './api';
+import { useEffect, useState } from 'react';
+import type { Review, TaskStatus } from './api';
 
 export type SSEState = {
   currentStep: string | null;
   status: TaskStatus | null;
   notionPageUrl: string | null;
+  reviews: Review[];
   error: string | null;
 };
 
+const EMPTY: SSEState = {
+  currentStep: null,
+  status: null,
+  notionPageUrl: null,
+  reviews: [],
+  error: null,
+};
+
+const CONNECTION_LOST =
+  'The live view lost its connection. The result will be on the Tasks page.';
+
 export function useSSE(url: string | null): SSEState {
-  const [state, setState] = useState<SSEState>({
-    currentStep: null,
-    status: null,
-    notionPageUrl: null,
-    error: null,
-  });
-  const esRef = useRef<EventSource | null>(null);
+  const [latest, setLatest] = useState({ url, state: EMPTY });
 
   useEffect(() => {
-    if (esRef.current) {
-      esRef.current.close();
-      esRef.current = null;
-    }
-
     if (!url) return;
+    const source = new EventSource(url);
+    const merge = (change: Partial<SSEState>) =>
+      setLatest((previous) => ({
+        url,
+        state: { ...(previous.url === url ? previous.state : EMPTY), ...change },
+      }));
 
-    const es = new EventSource(url);
-    esRef.current = es;
-
-    es.onmessage = (event: MessageEvent) => {
-      try {
-        const data = JSON.parse(event.data as string) as Partial<SSEState>;
-        setState((prev) => ({ ...prev, ...data }));
-
-        if (data.status === 'complete' || data.status === 'error') {
-          es.close();
-          esRef.current = null;
-        }
-      } catch {
-        // ignore malformed event
-      }
+    source.onmessage = (event: MessageEvent<string>) => {
+      const change = JSON.parse(event.data) as Partial<SSEState>;
+      merge(change);
+      if (change.status === 'complete' || change.status === 'error') source.close();
+    };
+    source.onerror = () => {
+      if (source.readyState === EventSource.CLOSED) merge({ error: CONNECTION_LOST });
     };
 
-    es.onerror = () => {
-      setState((prev) => ({ ...prev, error: 'Stream connection lost' }));
-      es.close();
-      esRef.current = null;
-    };
-
-    return () => {
-      es.close();
-      esRef.current = null;
-    };
+    return () => source.close();
   }, [url]);
 
-  return state;
+  return latest.url === url ? latest.state : EMPTY;
 }

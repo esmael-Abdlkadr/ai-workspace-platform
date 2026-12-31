@@ -1,4 +1,4 @@
-import { StateGraph, MemorySaver, START, END } from '@langchain/langgraph';
+import { StateGraph, START, END } from '@langchain/langgraph';
 import { WorkflowAnnotation } from './state.js';
 import {
   researcherNode,
@@ -8,8 +8,6 @@ import {
   errorNode,
   routeAfterCritic,
 } from './nodes.js';
-
-const checkpointer = new MemorySaver();
 
 const graph = new StateGraph(WorkflowAnnotation)
   .addNode('researcher', researcherNode)
@@ -28,4 +26,4 @@ const graph = new StateGraph(WorkflowAnnotation)
   .addEdge('memory', END)
   .addEdge('failure', END);
 
-export const compiledGraph = graph.compile({ checkpointer });
+export const compiledGraph = graph.compile();

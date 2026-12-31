@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Send, Loader2, MessageSquare, Zap, ChevronDown, ChevronUp, FlaskConical, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 type Message = {
   id: string;
@@ -54,7 +55,7 @@ function AssistantBubble({ content }: { content: string }) {
     <div className="flex items-start gap-2.5">
       <div
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-        style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)', color: '#fff' }}
+        style={{ background: 'var(--accent)', color: '#fff' }}
       >
         AI
       </div>
@@ -63,8 +64,8 @@ function AssistantBubble({ content }: { content: string }) {
           className="rounded-2xl rounded-bl-sm px-4 py-3 text-sm"
           style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)', overflow: 'hidden', maxHeight: expanded ? 'none' : '200px', transition: 'max-height 0.3s ease' }}
         >
-          <div className="prose prose-invert max-w-none prose-sm">
-            <ReactMarkdown>{content}</ReactMarkdown>
+          <div className="markdown">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
           </div>
         </div>
         {isLong && (
@@ -131,7 +132,7 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
     }
 
     // Add user message to UI and save to DB
-    const userMsg: Message = { id: `u-${Date.now()}`, role: 'user', content: `🔬 **Deep Research:** ${prompt}` };
+    const userMsg: Message = { id: `u-${Date.now()}`, role: 'user', content: `**Deep Research:** ${prompt}` };
     setMessages((prev) => [...prev, userMsg]);
     await fetch(`/api/chat/conversations/${convId}/messages/save`, {
       method: 'POST',
@@ -154,7 +155,10 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt, workspaceId: selectedWorkspaceId }),
       });
-      if (!res.ok) throw new Error('Failed to start task');
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? 'The agents could not start.');
+      }
       const { taskId } = await res.json() as { taskId: string };
 
       onTitleUpdated?.();
@@ -309,7 +313,7 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
         <div>
           <div
             className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl"
-            style={{ background: 'linear-gradient(135deg, #7c6ff7 0%, #a78bfa 100%)', boxShadow: '0 0 30px rgba(124,111,247,0.3)' }}
+            style={{ background: 'var(--accent)' }}
           >
             <Zap size={28} color="#fff" />
           </div>
@@ -344,7 +348,7 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
         <MessageSquare size={13} style={{ color: 'var(--accent)' }} />
         <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>AI Assistant</span>
         {isLoading && (
-          <span className="ml-auto flex items-center gap-1.5 text-xs font-medium" style={{ color: '#a78bfa' }}>
+          <span className="ml-auto flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--accent)' }}>
             <Loader2 size={11} className="animate-spin" />
             {THINKING_STEPS[thinkingStep]}
           </span>
@@ -368,7 +372,7 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
               <div className="flex items-start gap-2.5">
                 <div
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-                  style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)', color: '#fff' }}
+                  style={{ background: 'var(--accent)', color: '#fff' }}
                 >
                   AI
                 </div>
@@ -376,8 +380,8 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
                   className="flex items-center gap-2 rounded-2xl rounded-bl-sm px-4 py-3"
                   style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
                 >
-                  <Loader2 size={12} className="animate-spin" style={{ color: '#a78bfa' }} />
-                  <span className="text-sm font-medium" style={{ color: '#c4b5fd' }}>
+                  <Loader2 size={12} className="animate-spin" style={{ color: 'var(--accent)' }} />
+                  <span className="text-sm font-medium" style={{ color: 'var(--accent)' }}>
                     {THINKING_STEPS[thinkingStep]}
                   </span>
                 </div>
@@ -395,10 +399,10 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
           {showResearchPanel && (
             <div
               className="mb-3 rounded-xl p-3"
-              style={{ background: 'var(--surface)', border: '1px solid var(--accent)', borderColor: '#7c6ff7' }}
+              style={{ background: 'var(--surface)', border: '1px solid var(--accent)', borderColor: 'var(--accent)' }}
             >
               <div className="mb-2 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#a78bfa' }}>
+                <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
                   <FlaskConical size={12} /> Deep Research Mode
                 </span>
                 <button onClick={() => setShowResearchPanel(false)}>
@@ -424,7 +428,7 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
                   onClick={() => void handleDeepResearch()}
                   disabled={!input.trim() || !selectedWorkspaceId || isResearching || workspaces.length === 0}
                   className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all disabled:opacity-40"
-                  style={{ background: '#7c6ff7', color: '#fff' }}
+                  style={{ background: 'var(--accent)', color: '#fff' }}
                 >
                   {isResearching ? <Loader2 size={11} className="animate-spin" /> : <FlaskConical size={11} />}
                   Run Research
@@ -443,7 +447,7 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
               title="Deep Research mode"
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all hover:opacity-80"
               style={{
-                background: showResearchPanel ? '#7c6ff7' : 'var(--surface-elevated, #1e1e2e)',
+                background: showResearchPanel ? 'var(--accent)' : 'var(--surface-2)',
                 border: '1px solid var(--border)',
                 color: showResearchPanel ? '#fff' : 'var(--text-muted)',
               }}
@@ -471,8 +475,8 @@ export function AIChatWindow({ conversationId, onNewConversationNeeded, onTitleU
             </button>
           </div>
           <p className="mt-2 text-center text-[10px]" style={{ color: 'var(--text-muted)' }}>
-            AI can make mistakes · Groq llama-3.3-70b-versatile ·{' '}
-            <button onClick={() => setShowResearchPanel((v) => !v)} className="underline underline-offset-2 hover:opacity-70" style={{ color: '#a78bfa' }}>
+            AI can make mistakes ·{' '}
+            <button onClick={() => setShowResearchPanel((v) => !v)} className="underline underline-offset-2 hover:opacity-70" style={{ color: 'var(--accent)' }}>
               Deep Research
             </button>
           </p>

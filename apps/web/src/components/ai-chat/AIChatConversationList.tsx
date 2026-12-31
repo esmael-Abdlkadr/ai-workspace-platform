@@ -17,7 +17,7 @@ type Props = {
 
 export function AIChatConversationList({ conversations, activeId, onSelect, onNew, onDelete, onRename, loading }: Props) {
   return (
-    <div className="flex h-full w-64 shrink-0 flex-col"
+    <div className="hidden h-full w-64 shrink-0 flex-col md:flex"
       style={{ borderRight: '1px solid var(--border-subtle)', background: 'var(--surface)' }}>
 
       <div className="flex items-center justify-between px-4 py-3.5"
@@ -37,7 +37,7 @@ export function AIChatConversationList({ conversations, activeId, onSelect, onNe
           <div className="space-y-1 px-3 pt-2">
             {[1, 2, 3].map((i) => (
               <div key={i} className="h-12 animate-pulse rounded-xl"
-                style={{ background: 'rgba(255,255,255,0.04)' }} />
+                style={{ background: 'var(--surface-2)' }} />
             ))}
           </div>
         ) : conversations.length === 0 ? (
@@ -61,7 +61,7 @@ export function AIChatConversationList({ conversations, activeId, onSelect, onNe
 
       <div className="px-4 py-3 text-center text-[10px]"
         style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
-        Powered by Groq · llama-3.3-70b
+        Your saved conversations
       </div>
     </div>
   );

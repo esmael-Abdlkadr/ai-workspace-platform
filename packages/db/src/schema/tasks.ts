@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, timestamp, pgEnum } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, timestamp, pgEnum, jsonb } from 'drizzle-orm/pg-core';
 import { workspaces } from './workspaces.js';
 
 export const taskStatusEnum = pgEnum('task_status', [
@@ -7,6 +7,8 @@ export const taskStatusEnum = pgEnum('task_status', [
   'complete',
   'error',
 ]);
+
+export type Review = { score: number; feedback: string };
 
 export const tasks = pgTable('tasks', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -18,6 +20,7 @@ export const tasks = pgTable('tasks', {
   result: text('result'),
   langgraphRunId: text('langgraph_run_id'),
   currentStep: text('current_step'),
+  reviews: jsonb('reviews').$type<Review[]>().default([]).notNull(),
   notionPageUrl: text('notion_page_url'),
   errorMessage: text('error_message'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

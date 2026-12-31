@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--background)' }}>
       <ToasterProvider />
       <div className="hidden md:flex">
-        <Sidebar user={{ name: session.user.name, email: session.user.email, image: session.user.image ?? null }} />
+        <Sidebar user={{ name: session.user.name, email: session.user.isAnonymous ? 'Your work is deleted after 2 days' : session.user.email, image: session.user.image ?? null }} />
       </div>
       <main className="flex flex-1 flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto">{children}</div>

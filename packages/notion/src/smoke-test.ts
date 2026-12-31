@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import {
+  db,
+  user,
   createWorkspace,
   createTask,
   getNotionReferenceByTask,
@@ -27,7 +29,13 @@ Phase 6 is working as expected.
 async function main() {
   console.log('Phase 6 smoke test — Notion Write-Back Pipeline');
 
-  const workspace = await createWorkspace({ name: 'Phase 6 Smoke Test Workspace' });
+  const userId = 'notion-smoke-test';
+  const now = new Date();
+  await db
+    .insert(user)
+    .values({ id: userId, name: 'Smoke Test', email: 'smoke@example.com', emailVerified: true, createdAt: now, updatedAt: now })
+    .onConflictDoNothing();
+  const workspace = await createWorkspace({ name: 'Phase 6 Smoke Test Workspace', userId });
   console.log(`Workspace created: ${workspace.id}`);
 
   const task = await createTask({ workspaceId: workspace.id, prompt: 'Notion smoke test' });

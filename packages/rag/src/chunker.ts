@@ -13,8 +13,10 @@ export async function chunkDocument(doc: LoadedDocument): Promise<RawChunk[]> {
   const rawChunks = await splitter.splitText(doc.text);
   const now = new Date().toISOString();
 
-  return rawChunks
-    .filter((content) => content.trim().length >= MIN_CHUNK_LENGTH)
+  const longChunks = rawChunks.filter((content) => content.trim().length >= MIN_CHUNK_LENGTH);
+  const kept = longChunks.length > 0 ? longChunks : rawChunks;
+
+  return kept
     .map((content, index) => ({
       content: content.trim(),
       chunkIndex: index,

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { TaskStatusBadge } from '@/components/tasks/TaskStatusBadge';
+import { ReviewTimeline } from '@/components/agents/ReviewTimeline';
 import { ResultCard } from '@/components/chat/ResultCard';
 import { api, type Task } from '@/lib/api';
 
@@ -72,6 +73,8 @@ export default function TaskDetailPage() {
               )}
             </div>
           </div>
+
+          <ReviewTimeline reviews={task.reviews} finished={task.status !== 'running'} />
 
           {task.result ? (
             <ResultCard result={task.result} notionPageUrl={task.notionPageUrl} title={task.prompt} />

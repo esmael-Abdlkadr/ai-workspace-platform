@@ -2,9 +2,13 @@ import type { NextConfig } from 'next';
 import path from 'path';
 import { loadEnvConfig } from '@next/env';
 
-loadEnvConfig(path.resolve(__dirname, '../..'));
+const workspaceRoot = path.resolve(__dirname, '../..');
+
+loadEnvConfig(workspaceRoot, process.env.NODE_ENV !== 'production', console, true);
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: workspaceRoot,
+  turbopack: { root: workspaceRoot },
   serverExternalPackages: ['@workspace/db', '@workspace/agents', '@workspace/rag', '@workspace/notion'],
 };
 

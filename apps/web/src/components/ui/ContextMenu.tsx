@@ -45,9 +45,9 @@ export function ContextMenu({ items, onClose, anchorRect }: Props) {
       style={{
         top,
         left,
-        background: '#1e1e2e',
-        border: '1px solid rgba(255,255,255,0.08)',
-        boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        boxShadow: '0 12px 32px rgba(22,33,28,0.16)',
       }}
     >
       {items.map((item, i) => {
@@ -55,12 +55,12 @@ export function ContextMenu({ items, onClose, anchorRect }: Props) {
         return (
           <div key={i}>
             {item.dividerBefore && (
-              <div className="my-1 mx-2" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }} />
+              <div className="my-1 mx-2" style={{ borderTop: '1px solid var(--border)' }} />
             )}
             <button
               onClick={() => { item.onClick(); onClose(); }}
               className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors hover:bg-white/5"
-              style={{ color: item.danger ? '#f87171' : 'rgba(255,255,255,0.85)' }}
+              style={{ color: item.danger ? 'var(--danger)' : 'var(--text-primary)' }}
             >
               <Icon size={14} />
               {item.label}

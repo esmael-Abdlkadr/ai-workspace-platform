@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { usePathname } from 'next/navigation';
-import { MessageSquare, ListTodo, FileText, Brain, Sparkles, Library, LogOut, UserCircle, BookOpen } from 'lucide-react';
+import { Bot, MessageSquare, ListTodo, FileText, Brain, Sparkles, Library, LogOut, UserCircle, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { signOut } from '@/lib/auth-client';
 
 const navItems = [
+  { href: '/agents', label: 'Agents', icon: Bot },
+  { href: '/rag-chat', label: 'Ask documents', icon: BookOpen },
   { href: '/chat', label: 'Chat', icon: MessageSquare },
-  { href: '/rag-chat', label: 'RAG Chat', icon: BookOpen },
   { href: '/tasks', label: 'Tasks', icon: ListTodo },
   { href: '/outputs', label: 'Outputs', icon: Library },
   { href: '/documents', label: 'Documents', icon: FileText },
@@ -45,19 +46,14 @@ export function Sidebar({ user }: SidebarProps) {
       <div className="flex h-14 items-center gap-2.5 px-4" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
         <div
           className="flex h-7 w-7 items-center justify-center rounded-lg"
-          style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)' }}
+          style={{ background: 'var(--accent)' }}
         >
           <Sparkles className="h-3.5 w-3.5 text-white" />
         </div>
-        <div>
-          <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>AI Workspace</p>
-        </div>
+        <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>AI Workspace</p>
       </div>
 
       <nav className="flex flex-1 flex-col gap-0.5 p-2.5 pt-3">
-        <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
-          Navigation
-        </p>
         {navItems.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href || pathname.startsWith(href + '/');
           return (
@@ -66,17 +62,16 @@ export function Sidebar({ user }: SidebarProps) {
               href={href}
               className={cn(
                 'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-150',
-                isActive ? 'text-white' : 'hover:text-white',
+                !isActive && 'hover:bg-[var(--surface-2)]',
               )}
               style={
                 isActive
-                  ? { background: 'linear-gradient(135deg, #7c6ff720, #a78bfa15)', color: 'var(--accent-hover)', boxShadow: 'inset 0 0 0 1px #7c6ff730' }
+                  ? { background: 'var(--accent-dim)', color: 'var(--accent-hover)' }
                   : { color: 'var(--text-secondary)' }
               }
             >
               <Icon className="h-4 w-4 shrink-0" />
               {label}
-              {isActive && <div className="ml-auto h-1.5 w-1.5 rounded-full" style={{ background: 'var(--accent)' }} />}
             </Link>
           );
         })}
@@ -87,7 +82,7 @@ export function Sidebar({ user }: SidebarProps) {
           <div className="flex items-center gap-2.5">
             <div
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-              style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)' }}
+              style={{ background: 'var(--accent)' }}
             >
               {user.image ? (
                 // eslint-disable-next-line @next/next/no-img-element

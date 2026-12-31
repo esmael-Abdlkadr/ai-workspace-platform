@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Library, RefreshCw, ExternalLink, Download, FileText } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { WorkspaceSelector } from '@/components/workspace/WorkspaceSelector';
 import { api, type Output, type Workspace } from '@/lib/api';
 
@@ -48,7 +49,7 @@ export default function OutputsPage() {
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-3 px-6 py-4" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: 'var(--accent-dim)', border: '1px solid var(--accent)30' }}>
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: 'var(--accent-dim)', border: '1px solid var(--border)' }}>
           <Library className="h-4 w-4" style={{ color: 'var(--accent)' }} />
         </div>
         <div className="flex-1">
@@ -142,17 +143,8 @@ export default function OutputsPage() {
 
             {expanded === output.id && (
               <div className="overflow-y-auto p-5" style={{ maxHeight: '50vh' }}>
-                <style>{`
-                  .out-prose h1,.out-prose h2,.out-prose h3{color:var(--text-primary);font-weight:600;margin-top:1.2em;margin-bottom:0.4em}
-                  .out-prose h1{font-size:1.2em}.out-prose h2{font-size:1.05em}.out-prose h3{font-size:.95em;color:var(--accent-hover)}
-                  .out-prose p{color:var(--text-secondary);line-height:1.7;margin-bottom:.7em}
-                  .out-prose ul,.out-prose ol{color:var(--text-secondary);padding-left:1.25em}
-                  .out-prose li{margin-bottom:.2em}
-                  .out-prose strong{color:var(--text-primary);font-weight:600}
-                  .out-prose code{background:var(--surface-3);color:var(--accent-hover);padding:.1em .3em;border-radius:4px;font-size:.85em}
-                `}</style>
-                <div className="out-prose">
-                  <ReactMarkdown>{output.result}</ReactMarkdown>
+                <div className="markdown">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{output.result}</ReactMarkdown>
                 </div>
               </div>
             )}

@@ -38,7 +38,7 @@ export async function semanticSearch(
     WHERE d.workspace_id = ${workspaceId}
       AND d.status = 'complete'
       AND 1 - (c.embedding <=> ${embeddingStr}::vector) >= ${minScore}
-    ORDER BY c.embedding <=> ${embeddingStr}::vector
+    ORDER BY semantic_score DESC
     LIMIT ${topK}
   `);
 

@@ -14,12 +14,7 @@ export const longTermMemories = pgTable(
     importanceScore: real('importance_score').default(0.5).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => ({
-    embeddingIdx: index('long_term_memories_embedding_idx').using(
-      'ivfflat',
-      table.embedding.op('vector_cosine_ops'),
-    ),
-  }),
+  (table) => [index('long_term_memories_workspace_idx').on(table.workspaceId)],
 );
 
 export type LongTermMemory = typeof longTermMemories.$inferSelect;

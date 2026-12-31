@@ -5,9 +5,12 @@ import { headers } from 'next/headers';
 import { getWorkspaceByIdAndUser } from '@workspace/db';
 import { ingest } from '@workspace/rag';
 import { auth } from '@/lib/auth';
-import { ok, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { limitMessage } from '@/lib/limits';
+import { ok, unauthorized, forbidden, failure, invalid, limitReached } from '@/lib/api-response';
 
-export const maxDuration = 300;
+export const maxDuration = 120;
+
+const MAX_PDF_BYTES = 4 * 1024 * 1024;
 
 export async function POST(request: Request) {
   try {
@@ -20,19 +23,21 @@ export async function POST(request: Request) {
     const title = (formData.get('title') as string | null) ?? undefined;
 
     if (!file || !workspaceId) {
-      return serverError('file and workspaceId are required');
+      return invalid('file and workspaceId are required');
     }
     if (!file.name.toLowerCase().endsWith('.pdf')) {
-      return serverError('Only PDF files are supported');
+      return invalid('Only PDF files are supported');
     }
-    if (file.size > 20 * 1024 * 1024) {
-      return serverError('File too large — max 20 MB');
+    if (file.size > MAX_PDF_BYTES) {
+      return invalid('File too large. The limit is 4 MB.');
     }
 
     const workspace = await getWorkspaceByIdAndUser(workspaceId, session.user.id);
     if (!workspace) return forbidden('Workspace not found or access denied');
 
-    // Write to temp file
+    const limited = await limitMessage('documents');
+    if (limited) return limitReached(limited);
+
     const uploadDir = join(tmpdir(), 'rag-uploads');
     await mkdir(uploadDir, { recursive: true });
     const tempPath = join(uploadDir, `${Date.now()}-${file.name.replace(/[^a-z0-9.]/gi, '_')}`);
@@ -46,11 +51,12 @@ export async function POST(request: Request) {
         type: 'pdf',
         filePath: tempPath,
       });
+      if (result.status === 'error') return invalid(result.errorMessage ?? 'This PDF could not be read.');
       return ok({ documentId: result.documentId, chunkCount: result.chunkCount, status: result.status });
     } finally {
       await unlink(tempPath).catch(() => undefined);
     }
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'PDF ingestion failed');
+    return failure(err, 'PDF ingestion failed');
   }
 }

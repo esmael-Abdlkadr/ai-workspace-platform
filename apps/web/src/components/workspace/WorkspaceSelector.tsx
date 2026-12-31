@@ -62,7 +62,7 @@ export function WorkspaceSelector({ value, onChange }: Props) {
         className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-all hover:opacity-80"
         style={{
           background: 'var(--surface-2)',
-          border: `1px solid ${open ? 'var(--accent)60' : 'var(--border)'}`,
+          border: `1px solid ${open ? 'var(--accent)' : 'var(--border)'}`,
           color: selected ? 'var(--text-primary)' : 'var(--text-muted)',
         }}
       >
@@ -79,7 +79,7 @@ export function WorkspaceSelector({ value, onChange }: Props) {
       {open && (
         <div
           className="absolute right-0 top-full z-50 mt-1.5 flex w-64 flex-col overflow-hidden rounded-xl shadow-xl"
-          style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', boxShadow: '0 16px 48px #00000060' }}
+          style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', boxShadow: '0 12px 32px rgba(22,33,28,0.16)' }}
         >
           {workspaces.length === 0 && !creating && (
             <p className="px-4 py-3 text-sm" style={{ color: 'var(--text-muted)' }}>

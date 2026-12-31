@@ -15,3 +15,5 @@ export * from './queries/memory.js';
 export * from './queries/notion.js';
 export * from './queries/conversations.js';
 export * from './queries/messages.js';
+export * from './queries/usage.js';
+export * from './queries/sample.js';

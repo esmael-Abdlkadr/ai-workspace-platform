@@ -1,7 +1,6 @@
 import { logger } from '@workspace/db';
 import { getNotionClient, withRetry } from './client.js';
 import { markdownToNotionBlocks } from './converter.js';
-import type { BlockObjectRequest } from '@notionhq/client/build/src/api-endpoints.js';
 
 const BLOCK_BATCH_SIZE = 100;
 
@@ -44,7 +43,7 @@ export class NotionPublisher {
     const blocks = markdownToNotionBlocks(markdown);
 
     for (let i = 0; i < blocks.length; i += BLOCK_BATCH_SIZE) {
-      const batch = blocks.slice(i, i + BLOCK_BATCH_SIZE) as BlockObjectRequest[];
+      const batch = blocks.slice(i, i + BLOCK_BATCH_SIZE);
       await withRetry(() =>
         client.blocks.children.append({
           block_id: pageId,

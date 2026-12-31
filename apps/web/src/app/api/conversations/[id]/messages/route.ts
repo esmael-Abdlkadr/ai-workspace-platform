@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { headers } from 'next/headers';
-import Groq from 'groq-sdk';
+import { after } from 'next/server';
 import { auth } from '@/lib/auth';
+import { limitMessage } from '@/lib/limits';
 import {
   getConversationByIdAndUser,
   listMessages,
@@ -9,20 +10,14 @@ import {
   updateConversationTitle,
   touchConversation,
 } from '@workspace/db';
-import { retrieve, rewriteQuery, buildChatMessages, generateConversationTitle } from '@workspace/rag';
-import { ok, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { complete, normalizeCitations, retrieve, rewriteQuery, buildChatMessages, generateConversationTitle } from '@workspace/rag';
+import { ok, unauthorized, forbidden, failure, invalid, limitReached } from '@/lib/api-response';
 
 export const maxDuration = 300;
 
 const SendMessageSchema = z.object({
   content: z.string().min(1).max(4000),
 });
-
-function getGroqClient(): Groq {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) throw new Error('GROQ_API_KEY is required');
-  return new Groq({ apiKey });
-}
 
 export async function GET(
   _request: Request,
@@ -39,7 +34,7 @@ export async function GET(
     const msgs = await listMessages(id);
     return ok({ messages: msgs });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to load messages');
+    return failure(err, 'Failed to load messages');
   }
 }
 
@@ -57,17 +52,20 @@ export async function POST(
 
     let body: unknown;
     try { body = await request.json(); } catch {
-      return serverError('Invalid JSON');
+      return invalid('Invalid JSON');
     }
 
     const parsed = SendMessageSchema.safeParse(body);
-    if (!parsed.success) return serverError('Validation failed');
+    if (!parsed.success) return invalid('Validation failed');
 
     const userContent = parsed.data.content;
 
+    const limited = await limitMessage('chat');
+    if (limited) return limitReached(limited);
+
     await createMessage({ conversationId: id, role: 'user', content: userContent });
 
-    const history = await listMessages(id, 20);
+    const history = await listMessages(id, 12);
     const historyForContext = history
       .slice(0, -1)
       .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
@@ -78,25 +76,23 @@ export async function POST(
     const retrieval = await retrieve(rewrittenQuery, conversation.workspaceId, 6);
     const chatMessages = buildChatMessages(userContent, retrieval.chunks, historyForContext);
 
-    const groq = getGroqClient();
-    const model = process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile';
-
-    const completion = await groq.chat.completions.create({
-      model,
-      messages: chatMessages as Groq.Chat.ChatCompletionMessageParam[],
-      temperature: 0.3,
-      max_tokens: 1500,
-      stream: false,
+    const answer = await complete({
+      tier: 'fast',
+      temperature: 0.2,
+      maxTokens: 1500,
+      messages: chatMessages,
     });
+    const content = normalizeCitations(answer);
 
-    const content = completion.choices[0]?.message?.content ?? '';
-
-    const sources = retrieval.chunks.map((c) => ({
-      documentTitle: c.source,
-      chunkText: c.content.slice(0, 200),
-      source: c.source,
-      score: c.finalScore,
-    }));
+    const sources = retrieval.chunks
+      .map((chunk, index) => ({
+        number: index + 1,
+        documentTitle: chunk.source,
+        chunkText: chunk.content,
+        source: chunk.source,
+        score: chunk.finalScore,
+      }))
+      .filter((source) => content.includes(`[${source.number}]`));
 
     const assistantMessage = await createMessage({
       conversationId: id,
@@ -109,13 +105,11 @@ export async function POST(
 
     const isFirstExchange = historyForContext.length === 0;
     if (isFirstExchange && conversation.title === 'New conversation') {
-      generateConversationTitle(userContent)
-        .then((title) => updateConversationTitle(id, title))
-        .catch(() => undefined);
+      after(async () => updateConversationTitle(id, await generateConversationTitle(userContent)));
     }
 
     return ok({ message: assistantMessage, sources });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to process message');
+    return failure(err, 'Failed to process message');
   }
 }

@@ -12,7 +12,7 @@ export default function MemoryPage() {
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-3 px-6 py-4" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: 'var(--accent-dim)', border: '1px solid var(--accent)30' }}>
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg" style={{ background: 'var(--accent-dim)', border: '1px solid var(--border)' }}>
           <Brain className="h-4 w-4" style={{ color: 'var(--accent)' }} />
         </div>
         <div className="flex-1">

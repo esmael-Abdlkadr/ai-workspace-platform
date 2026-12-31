@@ -1,31 +1,26 @@
 import { logger } from '@workspace/db';
-import { callLLM } from './base.js';
+import { askModel } from './base.js';
 import { AgentOutputSchema } from './types.js';
 import type { AgentInput, AgentOutput } from './types.js';
 
-const SYSTEM_PROMPT = `You are a professional technical writer. Given a task and research findings, write a well-structured markdown document.
+const SYSTEM_PROMPT = `You are a professional writer. Turn research findings into a clear markdown document that answers the task.
 
 Requirements:
-- Start with a clear # Title
-- Use ## sections to organize content
-- Include a ## Summary or ## Conclusion at the end
-- Write in clear, professional prose
-- Base content strictly on the provided research findings`;
+- Start with a # title, use ## sections, and keep it under 450 words
+- Use only facts that are in the findings. Never add tips, options, channels or promises that are not there
+- Write short, plain sentences. Leave out filler and sales language
+- Answer the task directly and leave out findings that do not matter for it
+- When a previous draft and reviewer feedback are given, fix every point and keep the good parts`;
 
 export async function writerAgent(input: AgentInput): Promise<AgentOutput> {
   logger.info({ task: input.task }, 'WriterAgent started');
 
   if (!input.context) throw new Error('WriterAgent requires context (research findings)');
 
-  const output = await callLLM(
-    [
-      { role: 'system', content: SYSTEM_PROMPT },
-      {
-        role: 'human',
-        content: `Task: ${input.task}\n\nResearch Findings:\n${input.context}\n\nWrite the markdown document now:`,
-      },
-    ],
-    'writer',
+  const output = await askModel(
+    SYSTEM_PROMPT,
+    `Task: ${input.task}\n\nResearch Findings:\n${input.context}\n\nWrite the markdown document now:`,
+    'strong',
   );
 
   const result = AgentOutputSchema.parse({

@@ -29,4 +29,5 @@ export type IngestionResult = {
   documentId: string;
   chunkCount: number;
   status: 'complete' | 'error';
+  errorMessage?: string;
 };

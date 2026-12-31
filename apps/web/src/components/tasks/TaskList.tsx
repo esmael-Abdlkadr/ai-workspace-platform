@@ -21,7 +21,7 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
         style={{ border: '1px dashed var(--border)', background: 'var(--surface)' }}
       >
         <MessageSquare className="h-8 w-8 opacity-20" style={{ color: 'var(--text-muted)' }} />
-        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>No tasks yet. Start one from the Chat page.</p>
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>No tasks yet. Start one from the Agents page.</p>
       </div>
     );
   }

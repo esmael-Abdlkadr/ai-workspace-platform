@@ -19,7 +19,7 @@ export async function saveLongTermMemory(input: NewLongTermMemory): Promise<Long
   return memory;
 }
 
-export type SimilarMemory = LongTermMemory & { similarity: number };
+export type SimilarMemory = Omit<LongTermMemory, 'embedding'> & { similarity: number };
 
 export async function searchLongTermMemory(
   embedding: number[],
@@ -28,13 +28,17 @@ export async function searchLongTermMemory(
 ): Promise<SimilarMemory[]> {
   const embeddingStr = `[${embedding.join(',')}]`;
 
-  const result = await db.execute<LongTermMemory & { similarity: number }>(sql`
+  const result = await db.execute(sql`
     SELECT
-      m.*,
+      m.id,
+      m.workspace_id AS "workspaceId",
+      m.content,
+      m.importance_score AS "importanceScore",
+      m.created_at AS "createdAt",
       1 - (m.embedding <=> ${embeddingStr}::vector) AS similarity
     FROM long_term_memories m
     WHERE m.workspace_id = ${workspaceId}
-    ORDER BY m.embedding <=> ${embeddingStr}::vector
+    ORDER BY similarity DESC
     LIMIT ${topK}
   `);
 

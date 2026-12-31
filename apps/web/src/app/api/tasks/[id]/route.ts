@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { getTask, getWorkspaceByIdAndUser } from '@workspace/db';
 import { auth } from '@/lib/auth';
-import { ok, notFound, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { ok, notFound, unauthorized, forbidden, failure } from '@/lib/api-response';
 
 export async function GET(
   _request: Request,
@@ -19,7 +19,7 @@ export async function GET(
     if (!workspace) return forbidden('Access denied');
 
     return ok({ task });
-  } catch {
-    return serverError();
+  } catch (err) {
+    return failure(err, 'Something went wrong. Please try again.');
   }
 }

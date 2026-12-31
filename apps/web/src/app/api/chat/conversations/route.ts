@@ -5,7 +5,7 @@ import {
   createConversation,
   listChatConversations,
 } from '@workspace/db';
-import { ok, created, unauthorized, serverError } from '@/lib/api-response';
+import { ok, created, unauthorized, failure } from '@/lib/api-response';
 
 const CreateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -19,7 +19,7 @@ export async function GET() {
     const convs = await listChatConversations(session.user.id);
     return ok({ conversations: convs });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to list conversations');
+    return failure(err, 'Failed to list conversations');
   }
 }
 
@@ -42,6 +42,6 @@ export async function POST(request: Request) {
 
     return created({ conversation: conv });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to create conversation');
+    return failure(err, 'Failed to create conversation');
   }
 }

@@ -4,9 +4,15 @@
   "parserOptions": {
     "ecmaVersion": 2022,
     "sourceType": "module",
-    "project": ["./tsconfig.json", "./packages/*/tsconfig.json", "./apps/*/tsconfig.json"]
+    "project": [
+      "./tsconfig.json",
+      "./packages/*/tsconfig.json",
+      "./apps/*/tsconfig.json"
+    ]
   },
-  "plugins": ["@typescript-eslint"],
+  "plugins": [
+    "@typescript-eslint"
+  ],
   "extends": [
     "eslint:recommended",
     "plugin:@typescript-eslint/recommended",
@@ -17,10 +23,33 @@
     "no-console": "error",
     "@typescript-eslint/no-explicit-any": "error",
     "@typescript-eslint/explicit-function-return-type": "error",
-    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
     "@typescript-eslint/no-floating-promises": "error",
     "@typescript-eslint/await-thenable": "error",
     "@typescript-eslint/no-misused-promises": "error"
   },
-  "ignorePatterns": ["dist/", "node_modules/", ".next/", "*.js", "*.mjs", "*.cjs"]
+  "ignorePatterns": [
+    "dist/",
+    "node_modules/",
+    ".next/",
+    "*.js",
+    "*.mjs",
+    "*.cjs"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*smoke-test.ts"
+      ],
+      "rules": {
+        "no-console": "off",
+        "@typescript-eslint/explicit-function-return-type": "off"
+      }
+    }
+  ]
 }

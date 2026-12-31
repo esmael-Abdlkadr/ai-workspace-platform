@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { signIn } from '@/lib/auth-client';
+import { signIn, googleSignInEnabled } from '@/lib/auth-client';
+import { TryDemoButton } from '@/components/landing/TryDemoButton';
 import { Sparkles, Mail, Lock, Chrome, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
@@ -24,7 +25,7 @@ export default function LoginPage() {
       if (result.error) {
         setError(result.error.message ?? 'Invalid email or password');
       } else {
-        router.push('/chat');
+        router.push('/agents');
       }
     } catch {
       setError('Something went wrong. Please try again.');
@@ -37,7 +38,7 @@ export default function LoginPage() {
     setError('');
     setGoogleLoading(true);
     try {
-      await signIn.social({ provider: 'google', callbackURL: '/chat' });
+      await signIn.social({ provider: 'google', callbackURL: '/agents' });
     } catch {
       setError('Google sign in failed. Please try again.');
       setGoogleLoading(false);
@@ -151,19 +152,28 @@ export default function LoginPage() {
           <div className="h-px flex-1" style={{ background: 'var(--border)' }} />
         </div>
 
-        <button
-          onClick={handleGoogleLogin}
-          disabled={googleLoading}
-          className="flex w-full items-center justify-center gap-2.5 rounded-xl py-2.5 text-sm font-medium transition-all disabled:opacity-50 hover:opacity-80"
-          style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
-        >
-          {googleLoading ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-          ) : (
-            <Chrome size={16} />
-          )}
-          Continue with Google
-        </button>
+        <div className="flex justify-center">
+          <TryDemoButton
+            className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-80 disabled:opacity-50"
+            style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+          />
+        </div>
+
+        {googleSignInEnabled && (
+          <button
+            onClick={handleGoogleLogin}
+            disabled={googleLoading}
+            className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-xl py-2.5 text-sm font-medium transition-all disabled:opacity-50 hover:opacity-80"
+            style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+          >
+            {googleLoading ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            ) : (
+              <Chrome size={16} />
+            )}
+            Continue with Google
+          </button>
+        )}
 
         <p className="mt-6 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
           Don&apos;t have an account?{' '}

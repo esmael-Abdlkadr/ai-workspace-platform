@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { headers } from 'next/headers';
 import { createWorkspace, listWorkspaces } from '@workspace/db';
 import { auth } from '@/lib/auth';
-import { ok, created, badRequest, unauthorized, serverError } from '@/lib/api-response';
+import { ok, created, badRequest, unauthorized, failure } from '@/lib/api-response';
 
 const CreateSchema = z.object({
   name: z.string().min(1).max(100),
@@ -16,7 +16,7 @@ export async function GET() {
     const workspaces = await listWorkspaces(session.user.id);
     return ok({ workspaces });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to list workspaces');
+    return failure(err, 'Failed to list workspaces');
   }
 }
 
@@ -32,6 +32,6 @@ export async function POST(request: Request) {
     const workspace = await createWorkspace({ name: parsed.data.name, userId: session.user.id });
     return created({ workspace });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to create workspace');
+    return failure(err, 'Failed to create workspace');
   }
 }

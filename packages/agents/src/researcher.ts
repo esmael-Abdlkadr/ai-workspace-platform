@@ -1,6 +1,6 @@
 import { logger } from '@workspace/db';
 import { retrieve } from '@workspace/rag';
-import { callLLM } from './base.js';
+import { askModel } from './base.js';
 import { AgentOutputSchema } from './types.js';
 import type { AgentInput, AgentOutput } from './types.js';
 
@@ -18,15 +18,10 @@ export async function researcherAgent(input: AgentInput): Promise<AgentOutput> {
       ? retrieval.context
       : 'No relevant documents found in the knowledge base.';
 
-  const output = await callLLM(
-    [
-      { role: 'system', content: SYSTEM_PROMPT },
-      {
-        role: 'human',
-        content: `Task: ${input.task}\n\nKnowledge Base Context:\n${contextText}`,
-      },
-    ],
-    'researcher',
+  const output = await askModel(
+    SYSTEM_PROMPT,
+    `Task: ${input.task}\n\nKnowledge Base Context:\n${contextText}`,
+    'fast',
   );
 
   const result = AgentOutputSchema.parse({

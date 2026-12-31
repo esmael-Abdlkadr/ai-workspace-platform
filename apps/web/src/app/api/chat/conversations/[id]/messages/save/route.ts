@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { headers } from 'next/headers';
 import { auth } from '@/lib/auth';
 import { getConversationByIdAndUser, createMessage } from '@workspace/db';
-import { ok, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { ok, unauthorized, forbidden, failure, invalid } from '@/lib/api-response';
 
 const SaveSchema = z.object({
   role: z.enum(['user', 'assistant']),
@@ -23,10 +23,10 @@ export async function POST(
     if (!conv) return forbidden('Conversation not found');
 
     let body: unknown;
-    try { body = await request.json(); } catch { return serverError('Invalid JSON'); }
+    try { body = await request.json(); } catch { return invalid('Invalid JSON'); }
 
     const parsed = SaveSchema.safeParse(body);
-    if (!parsed.success) return serverError('Validation failed');
+    if (!parsed.success) return invalid('Validation failed');
 
     const message = await createMessage({
       conversationId: id,
@@ -36,6 +36,6 @@ export async function POST(
 
     return ok({ message });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to save message');
+    return failure(err, 'Failed to save message');
   }
 }

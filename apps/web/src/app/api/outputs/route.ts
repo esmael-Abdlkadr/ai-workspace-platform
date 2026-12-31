@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { headers } from 'next/headers';
 import { listTasks, getWorkspaceByIdAndUser } from '@workspace/db';
 import { auth } from '@/lib/auth';
-import { ok, badRequest, unauthorized, forbidden, serverError } from '@/lib/api-response';
+import { ok, badRequest, unauthorized, forbidden, failure } from '@/lib/api-response';
 
 const QuerySchema = z.object({
   workspaceId: z.string().uuid('workspaceId must be a valid UUID'),
@@ -38,6 +38,6 @@ export async function GET(request: Request) {
 
     return ok({ outputs });
   } catch (err) {
-    return serverError(err instanceof Error ? err.message : 'Failed to list outputs');
+    return failure(err, 'Failed to list outputs');
   }
 }

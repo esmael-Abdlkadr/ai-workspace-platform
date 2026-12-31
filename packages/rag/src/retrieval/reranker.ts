@@ -1,15 +1,17 @@
 import type { RetrievedChunk } from './types.js';
 
-const SEMANTIC_WEIGHT = 0.6;
-const RECENCY_WEIGHT = 0.2;
-const QUALITY_WEIGHT = 0.2;
+const SEMANTIC_WEIGHT = 0.7;
+const KEYWORD_WEIGHT = 0.2;
+const RECENCY_WEIGHT = 0.05;
+const QUALITY_WEIGHT = 0.05;
+const RECENCY_HALF_LIFE_MS = 90 * 24 * 60 * 60 * 1000;
 const QUALITY_MIN_LENGTH = 50;
 const QUALITY_MAX_LENGTH = 200;
 const QUALITY_MIN_SCORE = 0.2;
 
-function recencyScore(createdAt: Date, minTime: number, maxTime: number): number {
-  if (maxTime === minTime) return 1;
-  return (createdAt.getTime() - minTime) / (maxTime - minTime);
+function recencyScore(createdAt: Date, now: number): number {
+  const age = Math.max(0, now - createdAt.getTime());
+  return Math.pow(0.5, age / RECENCY_HALF_LIFE_MS);
 }
 
 function qualityScore(content: string): number {
@@ -26,15 +28,14 @@ function qualityScore(content: string): number {
 export function rerank(chunks: RetrievedChunk[], topK = 5): RetrievedChunk[] {
   if (chunks.length === 0) return [];
 
-  const timestamps = chunks.map((c) => c.createdAt.getTime());
-  const minTime = Math.min(...timestamps);
-  const maxTime = Math.max(...timestamps);
+  const now = Date.now();
 
   const scored = chunks.map((chunk) => ({
     ...chunk,
     finalScore:
       SEMANTIC_WEIGHT * chunk.semanticScore +
-      RECENCY_WEIGHT * recencyScore(chunk.createdAt, minTime, maxTime) +
+      KEYWORD_WEIGHT * chunk.keywordScore +
+      RECENCY_WEIGHT * recencyScore(chunk.createdAt, now) +
       QUALITY_WEIGHT * qualityScore(chunk.content),
   }));
 

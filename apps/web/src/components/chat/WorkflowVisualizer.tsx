@@ -30,16 +30,13 @@ export function WorkflowVisualizer({ currentStep, status }: Props) {
   return (
     <div
       className="rounded-xl p-4"
-      style={{ background: 'var(--surface-2)', border: '1px solid var(--border-subtle)' }}
+      style={{ background: 'var(--surface)', border: '1px solid var(--border-subtle)' }}
     >
-      <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
-        Workflow Progress
-      </p>
       <div className="flex items-start gap-1">
         {STEPS.map((step, i) => {
           const state = getStepState(step.key, currentStep, status);
           return (
-            <div key={step.key} className="flex flex-1 flex-col items-center gap-2">
+            <div key={step.key} className="flex flex-1 flex-col items-start gap-2 last:flex-none">
               <div className="flex w-full items-center">
                 <div
                   className={cn(
@@ -47,9 +44,9 @@ export function WorkflowVisualizer({ currentStep, status }: Props) {
                   )}
                   style={
                     state === 'done'
-                      ? { background: 'var(--success)', color: '#000' }
+                      ? { background: 'var(--success)', color: '#fff' }
                       : state === 'active'
-                      ? { background: 'var(--accent)', color: '#fff', boxShadow: '0 0 16px var(--accent)40' }
+                      ? { background: 'var(--accent)', color: '#fff' }
                       : state === 'error'
                       ? { background: 'var(--danger)', color: '#fff' }
                       : { background: 'var(--surface-3)', color: 'var(--text-muted)', border: '1px solid var(--border)' }
@@ -73,7 +70,7 @@ export function WorkflowVisualizer({ currentStep, status }: Props) {
                 )}
               </div>
               <span
-                className="text-center text-[10px] font-medium"
+                className="text-xs font-medium"
                 style={{ color: state === 'active' ? 'var(--accent-hover)' : state === 'done' ? 'var(--success)' : 'var(--text-muted)' }}
               >
                 {step.label}

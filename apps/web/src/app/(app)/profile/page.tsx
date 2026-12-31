@@ -10,9 +10,6 @@ import {
   Eye,
   EyeOff,
   User,
-  Zap,
-  Shield,
-  Sparkles,
 } from 'lucide-react';
 
 type Tab = 'profile' | 'security';
@@ -136,79 +133,29 @@ export default function ProfilePage() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      {/* Top hero banner */}
       <div
         className="relative shrink-0 overflow-hidden px-8 pb-0 pt-10"
-        style={{ background: 'linear-gradient(160deg, #0d0d16 0%, #111118 100%)' }}
+        style={{ background: 'var(--surface)' }}
       >
-        {/* Ambient glow blobs */}
-        <div
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full blur-3xl"
-          style={{ background: '#7c6ff715' }}
-        />
-        <div
-          className="pointer-events-none absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 rounded-full blur-3xl"
-          style={{ background: '#7c6ff708' }}
-        />
-
         <div className="relative mx-auto max-w-3xl">
-          {/* Avatar row */}
           <div className="flex items-end gap-5 pb-6">
             <div className="relative">
-              {/* Outer glow ring */}
-              <div
-                className="absolute inset-0 rounded-full blur-md"
-                style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)', opacity: 0.5, margin: '-4px' }}
-              />
               <div
                 className="relative flex h-20 w-20 items-center justify-center rounded-full text-2xl font-bold text-white"
-                style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)', border: '3px solid #0d0d16' }}
+                style={{ background: 'var(--accent)', border: '3px solid var(--surface)' }}
               >
                 {user.image
                   ? <img src={user.image} alt={user.name} className="h-20 w-20 rounded-full object-cover" />
                   : initials}
               </div>
-              <div
-                className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full"
-                style={{ background: 'var(--success)', border: '2px solid #0d0d16' }}
-              >
-                <div className="h-1.5 w-1.5 rounded-full bg-white" />
-              </div>
             </div>
 
             <div className="pb-1">
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>{user.name}</h1>
-                <span
-                  className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
-                  style={{ background: 'var(--accent-dim)', color: 'var(--accent)', border: '1px solid #7c6ff730' }}
-                >
-                  <Sparkles size={9} /> Pro
-                </span>
-              </div>
+              <h1 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>{user.name}</h1>
               <p className="mt-0.5 text-sm" style={{ color: 'var(--text-muted)' }}>{user.email}</p>
             </div>
 
-            {/* Stats chips */}
-            <div className="ml-auto flex items-center gap-3 pb-1">
-              {[
-                { icon: Zap, label: 'Active', value: 'Session' },
-                { icon: Shield, label: 'Verified', value: 'Account' },
-              ].map(({ icon: Icon, label, value }) => (
-                <div
-                  key={label}
-                  className="flex flex-col items-center rounded-xl px-4 py-2.5"
-                  style={{ background: 'var(--surface-2)', border: '1px solid var(--border-subtle)' }}
-                >
-                  <Icon size={14} style={{ color: 'var(--accent)' }} />
-                  <span className="mt-1 text-[11px] font-semibold" style={{ color: 'var(--text-primary)' }}>{value}</span>
-                  <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{label}</span>
-                </div>
-              ))}
-            </div>
           </div>
-
-          {/* Tab bar */}
           <div className="flex gap-0" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
             {(['profile', 'security'] as Tab[]).map((t) => (
               <button
@@ -229,14 +176,11 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
-
-      {/* Tab content */}
       <div className="flex-1 px-8 py-8" style={{ background: 'var(--background)' }}>
         <div className="mx-auto max-w-3xl">
 
           {tab === 'profile' && (
             <div className="grid gap-5 md:grid-cols-2">
-              {/* Update name card */}
               <div
                 className="rounded-2xl p-6 md:col-span-2"
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
@@ -277,23 +221,13 @@ export default function ProfilePage() {
                   </button>
                 </form>
               </div>
-
-              {/* Email card (read-only) */}
               <div
                 className="rounded-2xl p-6"
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
               >
                 <p className="mb-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Email address</p>
                 <p className="truncate text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{user.email}</p>
-                <span
-                  className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide"
-                  style={{ background: 'var(--surface-3)', color: 'var(--text-muted)' }}
-                >
-                  Managed by provider
-                </span>
               </div>
-
-              {/* Joined card */}
               <div
                 className="rounded-2xl p-6"
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
@@ -302,20 +236,12 @@ export default function ProfilePage() {
                 <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                   {new Date(user.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
-                <span
-                  className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium"
-                  style={{ background: 'var(--success-dim)', color: 'var(--success)' }}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--success)' }} />
-                  Active
-                </span>
               </div>
             </div>
           )}
 
           {tab === 'security' && (
             <div className="space-y-5">
-              {/* Change password */}
               <div
                 className="rounded-2xl p-6"
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
@@ -332,7 +258,6 @@ export default function ProfilePage() {
                     <PasswordInput label="New password" value={newPassword} onChange={setNewPassword} placeholder="Min. 8 characters" />
                     <PasswordInput label="Confirm new password" value={confirmPassword} onChange={setConfirmPassword} placeholder="Repeat new password" />
                   </div>
-                  {/* Password strength bar */}
                   {newPassword && (
                     <div>
                       <div className="mb-1 flex items-center justify-between">
@@ -370,8 +295,6 @@ export default function ProfilePage() {
                   </button>
                 </form>
               </div>
-
-              {/* Sign out */}
               <div
                 className="flex items-center justify-between rounded-2xl p-6"
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}

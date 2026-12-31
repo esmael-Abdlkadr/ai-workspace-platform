@@ -2,6 +2,8 @@ import { headers } from 'next/headers';
 import { getTask, getWorkspaceByIdAndUser } from '@workspace/db';
 import { auth } from '@/lib/auth';
 
+export const maxDuration = 300;
+
 const POLL_INTERVAL_MS = 800;
 const TERMINAL_STATUSES = new Set(['complete', 'error']);
 
@@ -36,6 +38,7 @@ export async function GET(
     async start(controller) {
       let lastStep: string | null = null;
       let lastStatus: string | null = null;
+      let lastReviewCount = -1;
 
       const poll = async () => {
         try {
@@ -50,7 +53,10 @@ export async function GET(
           const stepChanged = t.currentStep !== lastStep;
           const statusChanged = t.status !== lastStatus;
 
-          if (stepChanged || statusChanged) {
+          const reviewsChanged = t.reviews.length !== lastReviewCount;
+
+          if (stepChanged || statusChanged || reviewsChanged) {
+            lastReviewCount = t.reviews.length;
             lastStep = t.currentStep ?? null;
             lastStatus = t.status;
             controller.enqueue(
@@ -58,6 +64,7 @@ export async function GET(
                 currentStep: t.currentStep,
                 status: t.status,
                 notionPageUrl: t.notionPageUrl,
+                reviews: t.reviews,
               }),
             );
           }

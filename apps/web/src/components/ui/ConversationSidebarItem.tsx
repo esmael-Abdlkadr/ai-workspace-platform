@@ -90,7 +90,7 @@ export function ConversationSidebarItem({ conversation, isActive, onSelect, onDe
                 style={{ color: 'var(--text-primary)' }}
               />
               <button onClick={confirmEdit} className="shrink-0 rounded p-0.5 hover:opacity-70"
-                style={{ color: '#4ade80' }}><Check size={11} /></button>
+                style={{ color: 'var(--success)' }}><Check size={11} /></button>
               <button onClick={cancelEdit} className="shrink-0 rounded p-0.5 hover:opacity-70"
                 style={{ color: 'var(--text-muted)' }}><X size={11} /></button>
             </div>

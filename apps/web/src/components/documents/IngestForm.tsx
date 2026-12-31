@@ -55,8 +55,7 @@ export function IngestForm({ workspaceId, onSuccess }: Props) {
           body: formData,
         });
         const data = await res.json() as { status?: string; chunkCount?: number; error?: string };
-        if (!res.ok) throw new Error(data.error ?? 'PDF ingestion failed');
-        if (data.status === 'error') throw new Error('PDF produced zero chunks — try a different file');
+        if (!res.ok) throw new Error(data.error ?? 'The PDF could not be added');
         setResult({ chunkCount: data.chunkCount ?? 0 });
         setPdfFile(null); setTitle('');
         if (fileInputRef.current) fileInputRef.current.value = '';
@@ -65,13 +64,12 @@ export function IngestForm({ workspaceId, onSuccess }: Props) {
           ? { type: 'text' as const, content, workspaceId, title: title || undefined }
           : { type: 'url' as const, url, workspaceId, title: title || undefined };
         const res = await api.documents.ingest(body);
-        if (res.status === 'error') throw new Error('Document produced zero chunks — try longer content');
         setResult({ chunkCount: res.chunkCount });
         setContent(''); setUrl(''); setTitle('');
       }
       onSuccess();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ingestion failed');
+      setError(err instanceof Error ? err.message : 'The document could not be added');
     } finally { setLoading(false); }
   };
 
@@ -93,7 +91,7 @@ export function IngestForm({ workspaceId, onSuccess }: Props) {
       style={{ background: 'var(--surface)', border: '1px solid var(--border-subtle)' }}
     >
       <p className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-        Ingest Document
+        Add a document
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -165,7 +163,7 @@ export function IngestForm({ workspaceId, onSuccess }: Props) {
               <p className="text-sm font-medium" style={{ color: dragging ? 'var(--accent)' : 'var(--text-secondary)' }}>
                 Drop PDF here or click to browse
               </p>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Max 20 MB</p>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Max 4 MB</p>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -210,8 +208,8 @@ export function IngestForm({ workspaceId, onSuccess }: Props) {
           style={{ background: 'var(--accent)', color: '#fff' }}
         >
           {loading
-            ? <><Loader2 className="h-4 w-4 animate-spin" />Ingesting…</>
-            : <><Upload className="h-4 w-4" />Ingest</>}
+            ? <><Loader2 className="h-4 w-4 animate-spin" />Adding</>
+            : <><Upload className="h-4 w-4" />Add document</>}
         </button>
 
         {result && (
@@ -220,7 +218,7 @@ export function IngestForm({ workspaceId, onSuccess }: Props) {
             style={{ background: 'var(--success-dim)', color: 'var(--success)' }}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Ingested successfully — {result.chunkCount} chunk{result.chunkCount !== 1 ? 's' : ''} created
+            Added. {result.chunkCount} chunk{result.chunkCount !== 1 ? 's' : ''} created
           </div>
         )}
         {error && (

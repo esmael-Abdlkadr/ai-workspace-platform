@@ -1,115 +1,80 @@
-import OpenAI from 'openai';
 import { logger } from '@workspace/db';
+import { complete, type ChatMessage } from './llm.js';
 import type { RetrievedChunk } from './retrieval/types.js';
 
-type ChatHistoryMessage = { role: 'user' | 'assistant'; content: string };
+const MAX_TITLE_LENGTH = 60;
 
-function getGroqClient(): OpenAI {
-  const apiKey = process.env['GROQ_API_KEY'];
-  if (!apiKey) throw new Error('GROQ_API_KEY is required');
-  return new OpenAI({
-    apiKey,
-    baseURL: 'https://api.groq.com/openai/v1',
-  });
-}
+type HistoryMessage = { role: 'user' | 'assistant'; content: string };
 
-const GROQ_MODEL = () => process.env['GROQ_MODEL'] ?? 'llama-3.3-70b-versatile';
-
-export async function rewriteQuery(
-  userMessage: string,
-  history: ChatHistoryMessage[],
-): Promise<string> {
+export async function rewriteQuery(userMessage: string, history: HistoryMessage[]): Promise<string> {
   if (history.length === 0) return userMessage;
 
-  const historyText = history
+  const conversation = history
     .slice(-6)
-    .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
+    .map((message) => `${message.role === 'user' ? 'User' : 'Assistant'}: ${message.content}`)
     .join('\n');
 
-  const client = getGroqClient();
-
-  const response = await client.chat.completions.create({
-    model: GROQ_MODEL(),
+  const rewritten = await complete({
+    tier: 'fast',
     temperature: 0,
-    max_tokens: 120,
+    maxTokens: 400,
     messages: [
       {
         role: 'system',
         content:
-          'You are a search query optimizer. Given a conversation history and a new user message, rewrite the user message into a standalone, self-contained search query that captures the full intent — even if the message uses pronouns or references previous context. Return ONLY the rewritten query, nothing else.',
+          'Rewrite the new message as one standalone search query. Use the conversation only to fill in what the message refers to. Return only the query.',
       },
       {
         role: 'user',
-        content: `Conversation history:\n${historyText}\n\nNew message: ${userMessage}\n\nRewritten query:`,
+        content: `Conversation:\n${conversation}\n\nNew message: ${userMessage}\n\nQuery:`,
       },
     ],
   });
 
-  const rewritten = response.choices[0]?.message?.content?.trim();
-
-  logger.info(
-    { original: userMessage, rewritten },
-    'Query rewritten for RAG retrieval',
-  );
-
-  return rewritten && rewritten.length > 0 ? rewritten : userMessage;
+  logger.info({ original: userMessage, rewritten }, 'Query rewritten for retrieval');
+  return rewritten;
 }
 
 export function buildChatMessages(
   userMessage: string,
   chunks: RetrievedChunk[],
-  history: ChatHistoryMessage[],
-): OpenAI.Chat.ChatCompletionMessageParam[] {
-  const hasContext = chunks.length > 0;
+  history: HistoryMessage[],
+): ChatMessage[] {
+  const context =
+    chunks.length > 0
+      ? chunks.map((chunk, index) => `[${index + 1}] Source: ${chunk.source}\n${chunk.content}`).join('\n\n---\n\n')
+      : 'No relevant documents found.';
 
-  const contextBlock = hasContext
-    ? chunks
-        .map((c, i) => `[${i + 1}] Source: ${c.source}\n${c.content}`)
-        .join('\n\n---\n\n')
-    : 'No relevant documents found in the knowledge base.';
+  const system = `You answer questions about the documents in the user's workspace.
 
-  const systemPrompt = `You are a knowledgeable AI assistant with access to the user's workspace knowledge base.
+DOCUMENTS:
+${context}
 
-CONTEXT FROM KNOWLEDGE BASE:
-${contextBlock}
+RULES:
+- Use only the documents above.
+- When they hold the answer, answer briefly and cite the passages as [1], [2].
+- When they do not hold the answer, reply exactly: "I could not find this in your documents."
+- Never add facts or sources that are not in the documents.`;
 
-INSTRUCTIONS:
-- Answer based ONLY on the context provided above.
-- If the context contains the answer, provide a clear, well-structured response with inline citations using [1], [2], etc.
-- If the context does NOT contain enough information to answer, say: "I couldn't find specific information about this in your workspace documents. Consider ingesting more relevant sources."
-- Be concise and direct. Use markdown for formatting when helpful.
-- Do not make up information or cite sources that aren't in the context.`;
-
-  const historyMessages: OpenAI.Chat.ChatCompletionMessageParam[] = history
-    .slice(-10)
-    .map((m) => ({ role: m.role, content: m.content }));
-
-  return [
-    { role: 'system', content: systemPrompt },
-    ...historyMessages,
-    { role: 'user', content: userMessage },
-  ];
-}
-
-export function generateTitlePrompt(firstUserMessage: string): OpenAI.Chat.ChatCompletionMessageParam[] {
-  return [
-    {
-      role: 'system',
-      content:
-        'Generate a short, descriptive title (max 6 words, no quotes) for a conversation that starts with the following message. Return only the title.',
-    },
-    { role: 'user', content: firstUserMessage },
-  ];
+  return [{ role: 'system', content: system }, ...history.slice(-10), { role: 'user', content: userMessage }];
 }
 
 export async function generateConversationTitle(firstUserMessage: string): Promise<string> {
-  const client = getGroqClient();
-  const response = await client.chat.completions.create({
-    model: GROQ_MODEL(),
+  const title = await complete({
+    tier: 'fast',
     temperature: 0.3,
-    max_tokens: 20,
-    messages: generateTitlePrompt(firstUserMessage),
+    maxTokens: 300,
+    messages: [
+      {
+        role: 'system',
+        content: 'Write a title of at most six words for a conversation that starts with this message. Return only the title.',
+      },
+      { role: 'user', content: firstUserMessage },
+    ],
   });
-  const title = response.choices[0]?.message?.content?.trim() ?? 'New conversation';
-  return title.slice(0, 60);
+  return title.replace(/^["']|["']$/g, '').slice(0, MAX_TITLE_LENGTH);
+}
+
+export function normalizeCitations(answer: string): string {
+  return answer.replace(/【(\d+)[^】]*】/g, '[$1]');
 }

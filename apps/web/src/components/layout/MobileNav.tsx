@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MessageSquare, ListTodo, FileText, Brain, Library } from 'lucide-react';
+import { Bot, BookOpen, FileText, Brain, Library } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { href: '/chat', label: 'Chat', icon: MessageSquare },
-  { href: '/tasks', label: 'Tasks', icon: ListTodo },
+  { href: '/agents', label: 'Agents', icon: Bot },
+  { href: '/rag-chat', label: 'Ask', icon: BookOpen },
   { href: '/outputs', label: 'Outputs', icon: Library },
   { href: '/documents', label: 'Docs', icon: FileText },
   { href: '/memory', label: 'Memory', icon: Brain },

@@ -22,18 +22,17 @@ export function ChatInput({ onSubmit, isLoading, disabled }: Props) {
       <div
         className="relative rounded-xl transition-all"
         style={{
-          background: 'var(--surface-2)',
-          border: `1px solid ${isLoading ? 'var(--accent)60' : 'var(--border)'}`,
-          boxShadow: isLoading ? '0 0 24px var(--accent)10' : 'none',
+          background: 'var(--surface)',
+          border: `1px solid ${isLoading ? 'var(--accent)' : 'var(--border)'}`,
           opacity: disabled ? 0.5 : 1,
         }}
       >
         <textarea
-          placeholder={disabled ? 'Select a workspace first…' : 'Ask a research question or request a document to be written…'}
+          placeholder={disabled ? 'Loading your workspace…' : 'What should the agents write?'}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           disabled={isLoading || disabled}
-          rows={5}
+          rows={3}
           className="w-full resize-none rounded-xl px-4 py-3.5 text-sm outline-none disabled:cursor-not-allowed"
           style={{ background: 'transparent', color: 'var(--text-primary)' }}
           onKeyDown={(e) => {
@@ -49,7 +48,6 @@ export function ChatInput({ onSubmit, isLoading, disabled }: Props) {
             style={{
               background: canSubmit ? 'var(--accent)' : 'var(--surface-3)',
               color: '#fff',
-              boxShadow: canSubmit ? '0 0 16px var(--accent)40' : 'none',
             }}
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}

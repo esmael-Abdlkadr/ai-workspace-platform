@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { ConversationList, type Conversation } from '@/components/rag-chat/ConversationList';
 import { ChatWindow } from '@/components/rag-chat/ChatWindow';
 import { WorkspaceSelector } from '@/components/workspace/WorkspaceSelector';
@@ -17,39 +18,48 @@ export default function RagChatPage() {
     try {
       const res = await fetch(`/api/conversations?workspaceId=${wsId}`);
       const data = await res.json();
-      setConversations(data.conversations ?? []);
+      const loaded: Conversation[] = data.conversations ?? [];
+      setConversations(loaded);
+      return loaded;
     } catch {
       setConversations([]);
+      return null;
     } finally {
       setLoadingConvs(false);
     }
   }, []);
 
-  const handleWorkspaceChange = (ws: Workspace) => {
-    setWorkspace(ws);
-    setActiveId(null);
-    setConversations([]);
-    fetchConversations(ws.id);
-  };
-
-  const handleNewConversation = async () => {
-    if (!workspace) return;
+  const startConversation = async (workspaceId: string) => {
     setLoadingConvs(true);
     try {
       const res = await fetch('/api/conversations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId: workspace.id }),
+        body: JSON.stringify({ workspaceId }),
       });
+      if (!res.ok) throw new Error('Could not start a conversation');
       const data = await res.json();
       const newConv: Conversation = data.conversation;
       setConversations((prev) => [newConv, ...prev]);
       setActiveId(newConv.id);
     } catch {
-      // silently fail
+      toast.error('Could not start a conversation. Please try again.');
     } finally {
       setLoadingConvs(false);
     }
+  };
+
+  const handleWorkspaceChange = async (ws: Workspace) => {
+    setWorkspace(ws);
+    setActiveId(null);
+    setConversations([]);
+    const loaded = await fetchConversations(ws.id);
+    if (loaded?.[0]) setActiveId(loaded[0].id);
+    else if (loaded) await startConversation(ws.id);
+  };
+
+  const handleNewConversation = async () => {
+    if (workspace) await startConversation(workspace.id);
   };
 
   const handleSelectConversation = (id: string) => setActiveId(id);
@@ -82,31 +92,22 @@ export default function RagChatPage() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Top bar */}
       <div
         className="flex shrink-0 items-center gap-4 px-5 py-3"
         style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--surface)' }}
       >
         <div className="flex items-center gap-2">
-          <div
-            className="flex h-6 w-6 items-center justify-center rounded-lg text-[10px] font-bold text-white"
-            style={{ background: 'linear-gradient(135deg, #7c6ff7, #a78bfa)' }}
-          >
-            R
-          </div>
           <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            RAG Chat
+            Ask your documents
           </span>
         </div>
         <div className="ml-auto w-52">
           <WorkspaceSelector
             value={workspace?.id ?? null}
-            onChange={handleWorkspaceChange}
+            onChange={(ws) => void handleWorkspaceChange(ws)}
           />
         </div>
       </div>
-
-      {/* Body */}
       <div className="flex flex-1 overflow-hidden">
         <ConversationList
           conversations={conversations}

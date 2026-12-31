@@ -37,7 +37,7 @@ export function ConfirmModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
+      style={{ background: 'rgba(22,33,28,0.4)', backdropFilter: 'blur(4px)' }}
       onClick={onCancel}
     >
       <div
@@ -49,9 +49,9 @@ export function ConfirmModal({
           {danger && (
             <div
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-              style={{ background: '#f8717120', border: '1px solid #f8717140' }}
+              style={{ background: 'var(--danger-dim)', border: '1px solid var(--border)' }}
             >
-              <AlertTriangle size={16} style={{ color: '#f87171' }} />
+              <AlertTriangle size={16} style={{ color: 'var(--danger)' }} />
             </div>
           )}
           <div>
@@ -74,7 +74,7 @@ export function ConfirmModal({
             onClick={onConfirm}
             className="rounded-xl px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-80"
             style={{
-              background: danger ? '#ef4444' : 'var(--accent)',
+              background: danger ? 'var(--danger)' : 'var(--accent)',
               color: '#fff',
             }}
           >

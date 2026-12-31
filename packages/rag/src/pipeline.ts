@@ -10,12 +10,14 @@ import { chunkDocument } from './chunker.js';
 import { embedTexts } from './embedding.js';
 import type { IngestionInput, IngestionResult } from './types.js';
 
+const MAX_CHUNKS = 150;
+
 export async function ingest(input: IngestionInput): Promise<IngestionResult> {
   const document = await createDocument({
     workspaceId: input.workspaceId,
     title: input.title,
     sourceType: input.type,
-    sourceUrl: input.type === 'url' ? input.url : input.type === 'pdf' ? input.filePath : null,
+    sourceUrl: input.type === 'url' ? input.url : null,
     status: 'pending',
   });
 
@@ -31,7 +33,10 @@ export async function ingest(input: IngestionInput): Promise<IngestionResult> {
     logger.debug({ documentId: document.id, chunkCount: rawChunks.length }, 'Document chunked');
 
     if (rawChunks.length === 0) {
-      throw new Error('Document produced zero chunks after filtering');
+      throw new Error('This document has no readable text.');
+    }
+    if (rawChunks.length > MAX_CHUNKS) {
+      throw new Error(`This document is too long. The limit is about ${MAX_CHUNKS * 450} characters.`);
     }
 
     const embeddings = await embedTexts(rawChunks.map((c) => c.content));
@@ -58,7 +63,7 @@ export async function ingest(input: IngestionInput): Promise<IngestionResult> {
     const message = error instanceof Error ? error.message : String(error);
     logger.error({ error, documentId: document.id }, 'Ingestion failed');
     await updateDocumentStatus(document.id, 'error', message);
-    return { documentId: document.id, chunkCount: 0, status: 'error' };
+    return { documentId: document.id, chunkCount: 0, status: 'error', errorMessage: message };
   }
 }
 
