@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { headers } from 'next/headers';
 import { after } from 'next/server';
 import { createTask, listTasks, getWorkspaceByIdAndUser } from '@workspace/db';
-import { WorkflowRunner } from '@workspace/agents';
+import { startRun } from '@workspace/agents';
 import { auth } from '@/lib/auth';
 import { limitMessage } from '@/lib/limits';
 import { ok, created, badRequest, unauthorized, forbidden, failure, limitReached } from '@/lib/api-response';
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     if (limited) return limitReached(limited);
 
     const task = await createTask({ prompt, workspaceId });
-    after(() => new WorkflowRunner().run(prompt, workspaceId, task.id));
+    after(() => startRun(task.id));
 
     return created({ taskId: task.id, status: task.status });
   } catch (err) {

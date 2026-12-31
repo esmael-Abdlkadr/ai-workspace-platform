@@ -2,9 +2,10 @@
   "name": "ai-workspace-platform",
   "version": "0.0.0",
   "private": true,
-  "description": "Production-level multi-agent AI workspace platform",
+  "description": "AI agents turn documents into pages with a source for every sentence",
   "scripts": {
     "build": "pnpm -r build",
+    "test": "pnpm -r test",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "clean": "pnpm -r --parallel exec rm -rf dist .next",

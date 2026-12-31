@@ -1,42 +1,37 @@
 import { z } from 'zod';
-import { headers } from 'next/headers';
-import { searchLongTermMemory, getWorkspaceByIdAndUser } from '@workspace/db';
-import { embedQuery } from '@workspace/rag';
-import { auth } from '@/lib/auth';
-import { limitMessage } from '@/lib/limits';
-import { ok, badRequest, unauthorized, forbidden, failure, limitReached } from '@/lib/api-response';
+import { listPageMemories, listStyleRules, saveStyleRule } from '@workspace/db';
+import { workspaceAccess } from '@/lib/access';
+import { failure, invalid, ok } from '@/lib/api-response';
 
-const MemorySchema = z.object({
-  query: z.string().trim().min(1).max(500),
-  workspaceId: z.string().uuid(),
-  limit: z.coerce.number().int().min(1).max(20).default(5),
-});
+const MAX_RULES = 30;
+const RuleSchema = z.object({ workspaceId: z.string(), rule: z.string().trim().min(3).max(160) });
 
 export async function GET(request: Request) {
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) return unauthorized();
-
-    const { searchParams } = new URL(request.url);
-    const parsed = MemorySchema.safeParse({
-      query: searchParams.get('query'),
-      workspaceId: searchParams.get('workspaceId'),
-      limit: searchParams.get('limit') ?? 5,
-    });
-    if (!parsed.success) return badRequest(parsed.error.issues);
-
-    const { query, workspaceId, limit } = parsed.data;
-
-    const workspace = await getWorkspaceByIdAndUser(workspaceId, session.user.id);
-    if (!workspace) return forbidden('Workspace not found or access denied');
-
-    const limited = await limitMessage('search');
-    if (limited) return limitReached(limited);
-
-    const embedding = await embedQuery(query);
-    const memories = await searchLongTermMemory(embedding, workspaceId, limit);
-    return ok({ memories });
+    const { granted, denied } = await workspaceAccess(new URL(request.url).searchParams.get('workspaceId') ?? '');
+    if (denied) return denied;
+    const [rules, pages] = await Promise.all([
+      listStyleRules(granted.workspaceId),
+      listPageMemories(granted.workspaceId),
+    ]);
+    return ok({ rules, pages });
   } catch (err) {
-    return failure(err, 'Something went wrong. Please try again.');
+    return failure(err, 'The memory could not be loaded. Please try again.');
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const parsed = RuleSchema.safeParse(await request.json());
+    if (!parsed.success) return invalid('Write the rule in 3 to 160 characters.');
+    const { granted, denied } = await workspaceAccess(parsed.data.workspaceId);
+    if (denied) return denied;
+    if ((await listStyleRules(granted.workspaceId)).length >= MAX_RULES) {
+      return invalid(`A workspace can hold ${MAX_RULES} rules. Delete one first.`);
+    }
+    await saveStyleRule(granted.workspaceId, parsed.data.rule, null);
+    return ok({ rules: await listStyleRules(granted.workspaceId) });
+  } catch (err) {
+    return failure(err, 'The rule could not be saved. Please try again.');
   }
 }

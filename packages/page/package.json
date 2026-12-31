@@ -1,0 +1,29 @@
+{
+  "name": "@workspace/page",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The page model: sentences, proofs, versions and export",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./example": {
+      "types": "./dist/example.d.ts",
+      "default": "./dist/example.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "test": "node --test \"dist/**/*.test.js\"",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.5.4"
+  }
+}

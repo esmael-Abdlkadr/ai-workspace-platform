@@ -11,6 +11,7 @@ export * from './queries/workspaces.js';
 export * from './queries/documents.js';
 export * from './queries/chunks.js';
 export * from './queries/tasks.js';
+export * from './queries/drafts.js';
 export * from './queries/memory.js';
 export * from './queries/notion.js';
 export * from './queries/conversations.js';

@@ -18,12 +18,13 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
     "clean": "rm -rf dist",
-    "seed:sample": "node dist/seed-sample.js"
+    "seed:sample": "node --env-file=../../.env dist/seed-sample.js"
   },
   "dependencies": {
     "@langchain/ollama": "^1.2.6",
     "@langchain/textsplitters": "^1.0.1",
     "@workspace/db": "workspace:*",
+    "@workspace/page": "workspace:*",
     "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.1",
     "openai": "^6.32.0",

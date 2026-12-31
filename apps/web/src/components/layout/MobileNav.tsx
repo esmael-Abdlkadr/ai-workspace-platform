@@ -2,35 +2,26 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bot, BookOpen, FileText, Brain, Library } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-const navItems = [
-  { href: '/agents', label: 'Agents', icon: Bot },
-  { href: '/rag-chat', label: 'Ask', icon: BookOpen },
-  { href: '/outputs', label: 'Outputs', icon: Library },
-  { href: '/documents', label: 'Docs', icon: FileText },
-  { href: '/memory', label: 'Memory', icon: Brain },
-];
+import { isCurrent, NAVIGATION } from './navigation';
 
 export function MobileNav() {
   const pathname = usePathname();
   return (
-    <nav
-      className="flex items-center justify-around px-2 py-2 md:hidden"
-      style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--surface)' }}
-    >
-      {navItems.map(({ href, label, icon: Icon }) => {
-        const isActive = pathname === href || pathname.startsWith(href + '/');
+    <nav className="grid shrink-0 grid-cols-5 border-t border-line bg-rail pb-[env(safe-area-inset-bottom)] md:hidden">
+      {NAVIGATION.map(({ href, label, icon: Icon }) => {
+        const current = isCurrent(pathname, href);
         return (
           <Link
             key={href}
             href={href}
-            className="flex flex-col items-center gap-1 rounded-lg px-3 py-1.5 text-[10px] font-medium transition-colors"
-            style={{ color: isActive ? 'var(--accent-hover)' : 'var(--text-muted)' }}
+            aria-current={current ? 'page' : undefined}
+            className="flex h-15 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium"
           >
-            <Icon className="h-5 w-5" />
-            {label}
+            <span className={cn('grid h-7 w-11 place-items-center rounded-full', current ? 'bg-accent text-white' : 'text-soft')}>
+              <Icon className="size-[1.125rem]" />
+            </span>
+            <span className={current ? 'text-ink' : 'text-soft'}>{label}</span>
           </Link>
         );
       })}

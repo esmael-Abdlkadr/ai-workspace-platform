@@ -1,84 +1,94 @@
-import { eq, sql, and } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../db.js';
-import {
-  longTermMemories,
-  type NewLongTermMemory,
-  type LongTermMemory,
-} from '../schema/long_term_memories.js';
-import {
-  structuredMemory,
-  type NewStructuredMemory,
-  type StructuredMemory,
-} from '../schema/structured_memory.js';
+import { longTermMemories, type LongTermMemory, type NewLongTermMemory } from '../schema/long_term_memories.js';
+import { structuredMemory } from '../schema/structured_memory.js';
 
-// ---- Long-term vector memory ----
+const STYLE_RULE = 'style_rule';
 
-export async function saveLongTermMemory(input: NewLongTermMemory): Promise<LongTermMemory> {
-  const [memory] = await db.insert(longTermMemories).values(input).returning();
-  if (!memory) throw new Error('Failed to save long-term memory');
-  return memory;
+export type StyleRule = { id: string; rule: string; learnedFrom: string | null; createdAt: Date };
+export type PageMemory = Pick<LongTermMemory, 'id' | 'content' | 'createdAt'>;
+export type SimilarMemory = PageMemory & { similarity: number };
+
+export async function savePageMemory(input: NewLongTermMemory): Promise<void> {
+  await db.insert(longTermMemories).values(input);
 }
 
-export type SimilarMemory = Omit<LongTermMemory, 'embedding'> & { similarity: number };
+export async function listPageMemories(workspaceId: string): Promise<PageMemory[]> {
+  return db
+    .select({
+      id: longTermMemories.id,
+      content: longTermMemories.content,
+      createdAt: longTermMemories.createdAt,
+    })
+    .from(longTermMemories)
+    .where(eq(longTermMemories.workspaceId, workspaceId))
+    .orderBy(desc(longTermMemories.createdAt));
+}
 
-export async function searchLongTermMemory(
+export async function searchPageMemories(
   embedding: number[],
   workspaceId: string,
-  topK = 5,
+  topK: number,
+  minSimilarity: number,
 ): Promise<SimilarMemory[]> {
-  const embeddingStr = `[${embedding.join(',')}]`;
-
-  const result = await db.execute(sql`
-    SELECT
-      m.id,
-      m.workspace_id AS "workspaceId",
-      m.content,
-      m.importance_score AS "importanceScore",
-      m.created_at AS "createdAt",
-      1 - (m.embedding <=> ${embeddingStr}::vector) AS similarity
-    FROM long_term_memories m
-    WHERE m.workspace_id = ${workspaceId}
-    ORDER BY similarity DESC
-    LIMIT ${topK}
-  `);
-
-  return result as unknown as SimilarMemory[];
-}
-
-// ---- Structured relational memory ----
-
-export async function saveStructuredMemory(input: NewStructuredMemory): Promise<StructuredMemory> {
-  // Upsert: insert or update on (workspace_id, key) conflict
-  const [memory] = await db
-    .insert(structuredMemory)
-    .values(input)
-    .onConflictDoUpdate({
-      target: [structuredMemory.workspaceId, structuredMemory.key],
-      set: { value: input.value, updatedAt: new Date() },
-    })
-    .returning();
-  if (!memory) throw new Error('Failed to save structured memory');
-  return memory;
-}
-
-export async function getStructuredMemory(
-  workspaceId: string,
-  key: string,
-): Promise<StructuredMemory | null> {
-  const [memory] = await db
-    .select()
-    .from(structuredMemory)
-    .where(and(eq(structuredMemory.workspaceId, workspaceId), eq(structuredMemory.key, key)))
-    .limit(1);
-  return memory ?? null;
-}
-
-export async function listStructuredMemoryByCategory(
-  workspaceId: string,
-  category: string,
-): Promise<StructuredMemory[]> {
+  const vector = `[${embedding.join(',')}]`;
+  const similarity = sql<number>`1 - (${longTermMemories.embedding} <=> ${vector}::vector)`;
   return db
+    .select({
+      id: longTermMemories.id,
+      content: longTermMemories.content,
+      createdAt: longTermMemories.createdAt,
+      similarity,
+    })
+    .from(longTermMemories)
+    .where(and(eq(longTermMemories.workspaceId, workspaceId), sql`${similarity} >= ${minSimilarity}`))
+    .orderBy(desc(similarity))
+    .limit(topK);
+}
+
+function ruleKey(rule: string): string {
+  return `style:${rule.toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim()}`;
+}
+
+export async function saveStyleRule(
+  workspaceId: string,
+  rule: string,
+  learnedFrom: string | null,
+): Promise<void> {
+  await db
+    .insert(structuredMemory)
+    .values({ workspaceId, key: ruleKey(rule), value: { rule, learnedFrom }, category: STYLE_RULE })
+    .onConflictDoNothing();
+}
+
+export async function listStyleRules(workspaceId: string): Promise<StyleRule[]> {
+  const rows = await db
     .select()
     .from(structuredMemory)
-    .where(and(eq(structuredMemory.workspaceId, workspaceId), eq(structuredMemory.category, category)));
+    .where(and(eq(structuredMemory.workspaceId, workspaceId), eq(structuredMemory.category, STYLE_RULE)))
+    .orderBy(desc(structuredMemory.createdAt));
+  return rows.map((row) => {
+    const value = row.value as Pick<StyleRule, 'rule' | 'learnedFrom'>;
+    return { id: row.id, rule: value.rule, learnedFrom: value.learnedFrom, createdAt: row.createdAt };
+  });
+}
+
+export async function forget(workspaceId: string, id: string): Promise<boolean> {
+  const [rules, pages] = await Promise.all([
+    db
+      .delete(structuredMemory)
+      .where(
+        and(
+          eq(structuredMemory.workspaceId, workspaceId),
+          eq(structuredMemory.id, id),
+          eq(structuredMemory.category, STYLE_RULE),
+        ),
+      )
+      .returning({ id: structuredMemory.id }),
+    db
+      .delete(longTermMemories)
+      .where(and(eq(longTermMemories.workspaceId, workspaceId), eq(longTermMemories.id, id)))
+      .returning({ id: longTermMemories.id }),
+  ]);
+  return rules.length + pages.length > 0;
 }

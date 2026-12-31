@@ -35,3 +35,12 @@ export async function searchChunksBySimilarity(
 
   return result as unknown as SimilarChunk[];
 }
+
+export async function listChunkTexts(documentId: string): Promise<string[]> {
+  const rows = await db
+    .select({ content: chunks.content })
+    .from(chunks)
+    .where(eq(chunks.documentId, documentId))
+    .orderBy(chunks.chunkIndex);
+  return rows.map((row) => row.content);
+}

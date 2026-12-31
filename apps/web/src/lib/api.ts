@@ -1,12 +1,12 @@
-export type TaskStatus = 'pending' | 'running' | 'complete' | 'error';
+import type { Check, Passage } from '@workspace/page';
+
+export type TaskStatus = 'pending' | 'running' | 'review' | 'complete' | 'error';
 
 export type Workspace = {
   id: string;
   name: string;
   createdAt: string;
 };
-
-export type Review = { score: number; feedback: string };
 
 export type Task = {
   id: string;
@@ -16,11 +16,26 @@ export type Task = {
   result: string | null;
   currentStep: string | null;
   notionPageUrl: string | null;
-  reviews: Review[];
+  research: { queries: string[]; passages: Passage[] } | null;
+  recalled: { rules: string[]; pages: string[] } | null;
+  learned: string[];
   errorMessage: string | null;
   createdAt: string;
   completedAt: string | null;
 };
+
+export type Draft = {
+  id: string;
+  version: number;
+  markdown: string;
+  checks: Check[] | null;
+  score: number | null;
+  feedback: string | null;
+  request: string | null;
+  createdAt: string;
+};
+
+export type Run = { task: Task; drafts: Draft[] };
 
 export type Document = {
   id: string;
@@ -30,15 +45,6 @@ export type Document = {
   sourceType: string;
   status: string;
   errorMessage: string | null;
-  createdAt: string;
-};
-
-export type Output = {
-  id: string;
-  prompt: string;
-  result: string;
-  notionPageUrl: string | null;
-  completedAt: string | null;
   createdAt: string;
 };
 
@@ -52,6 +58,7 @@ export type Conversation = {
 };
 
 export type MessageSource = {
+  number: number;
   documentTitle: string;
   chunkText: string;
   source: string;
@@ -67,14 +74,8 @@ export type ChatMessage = {
   createdAt: string;
 };
 
-export type Memory = {
-  id: string;
-  workspaceId: string;
-  content: string;
-  importanceScore: number;
-  createdAt: string;
-  similarity: number;
-};
+export type StyleRule = { id: string; rule: string; learnedFrom: string | null; createdAt: string };
+export type PageMemory = { id: string; content: string; createdAt: string };
 
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -82,6 +83,18 @@ async function json<T>(res: Response): Promise<T> {
     throw new Error((err as { error?: string }).error ?? res.statusText);
   }
   return res.json() as Promise<T>;
+}
+
+function send<T>(url: string, body: unknown = {}): Promise<T> {
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then((r) => json<T>(r));
+}
+
+export function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
 
 export const api = {
@@ -109,7 +122,11 @@ export const api = {
       ),
 
     get: (id: string) =>
-      fetch(`/api/tasks/${id}`).then((r) => json<{ task: Task }>(r)),
+      fetch(`/api/tasks/${id}`).then((r) => json<Run>(r)),
+
+    change: (id: string, request: string) => send<{ status: TaskStatus }>(`/api/tasks/${id}/changes`, { request }),
+    approve: (id: string) => send<{ status: TaskStatus }>(`/api/tasks/${id}/approval`),
+    cleanUp: (id: string) => send<Run>(`/api/tasks/${id}/cleanup`),
   },
 
   documents: {
@@ -125,44 +142,39 @@ export const api = {
         (r) => json<{ documents: Document[] }>(r),
       ),
 
-    search: (body: { query: string; workspaceId: string; topK?: number }) =>
-      fetch('/api/documents/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      }).then((r) => json<{ context: string; chunks: { text: string; source: string; semanticScore: number }[] }>(r)),
+    read: (id: string) =>
+      fetch(`/api/documents/${id}`).then((r) => json<{ document: Document; text: string }>(r)),
   },
 
   memory: {
-    search: (query: string, workspaceId: string, limit = 5) =>
-      fetch(`/api/memory?query=${encodeURIComponent(query)}&workspaceId=${workspaceId}&limit=${limit}`).then(
-        (r) => json<{ memories: Memory[] }>(r),
-      ),
-  },
-
-  outputs: {
-    list: (workspaceId: string, limit = 50) =>
-      fetch(`/api/outputs?workspaceId=${workspaceId}&limit=${limit}`).then(
-        (r) => json<{ outputs: Output[] }>(r),
-      ),
-  },
-
-  conversations: {
     list: (workspaceId: string) =>
-      fetch(`/api/conversations?workspaceId=${workspaceId}`).then(
-        (r) => json<{ conversations: Conversation[] }>(r),
+      fetch(`/api/memory?workspaceId=${workspaceId}`).then(
+        (r) => json<{ rules: StyleRule[]; pages: PageMemory[] }>(r),
       ),
-    create: (workspaceId: string) =>
-      fetch('/api/conversations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId }),
-      }).then((r) => json<{ conversation: Conversation }>(r)),
-    messages: {
-      list: (conversationId: string) =>
-        fetch(`/api/conversations/${conversationId}/messages`).then(
-          (r) => json<{ messages: ChatMessage[] }>(r),
-        ),
-    },
+    addRule: (workspaceId: string, rule: string) => send<{ rules: StyleRule[] }>('/api/memory', { workspaceId, rule }),
+    forget: (workspaceId: string, id: string) =>
+      edit<{ deleted: string }>(`/api/memory/${id}?workspaceId=${workspaceId}`, 'DELETE'),
   },
 };
+
+function edit<T>(url: string, method: 'PATCH' | 'DELETE', body?: unknown): Promise<T> {
+  return fetch(url, {
+    method,
+    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+  }).then((r) => json<T>(r));
+}
+
+export function conversationsAt(url: string) {
+  return {
+    list: (workspaceId?: string) =>
+      fetch(workspaceId ? `${url}?workspaceId=${workspaceId}` : url).then(
+        (r) => json<{ conversations: Conversation[] }>(r),
+      ),
+    create: (workspaceId?: string) => send<{ conversation: Conversation }>(url, workspaceId ? { workspaceId } : {}),
+    rename: (id: string, title: string) => edit<unknown>(`${url}/${id}`, 'PATCH', { title }),
+    remove: (id: string) => edit<unknown>(`${url}/${id}`, 'DELETE'),
+    messages: (id: string) =>
+      fetch(`${url}/${id}/messages`).then((r) => json<{ messages: ChatMessage[] }>(r)),
+    ask: (id: string, content: string) => send<{ message: ChatMessage }>(`${url}/${id}/messages`, { content }),
+  };
+}

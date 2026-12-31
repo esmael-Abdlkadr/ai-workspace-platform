@@ -1,55 +1,77 @@
-import { logger, saveLongTermMemory, saveStructuredMemory } from '@workspace/db';
-import { embedTexts } from '@workspace/rag';
-import { AgentOutputSchema } from './types.js';
-import type { AgentInput, AgentOutput } from './types.js';
+import { z } from 'zod';
+import {
+  listStyleRules,
+  logger,
+  savePageMemory,
+  saveStyleRule,
+  searchPageMemories,
+  type Recalled,
+} from '@workspace/db';
+import { parsePage, sentencesOf, titleOf } from '@workspace/page';
+import { embedQuery, embedTexts } from '@workspace/rag';
+import { askModel, readJson } from './base.js';
 
-function stripMarkdown(text: string): string {
-  return text
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/\*(.+?)\*/g, '$1')
-    .replace(/`{1,3}[^`]*`{1,3}/g, '')
-    .replace(/^[-*+]\s+/gm, '')
-    .replace(/^\d+\.\s+/gm, '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/\n{2,}/g, '\n')
-    .trim();
+const MAX_RULES = 12;
+const MAX_PAGES = 2;
+const MIN_SIMILARITY = 0.6;
+const PAGE_MEMORY_LENGTH = 600;
+
+const SYSTEM_PROMPT = `A person read a draft and asked for changes. Find what they will want on every future page: length, tone, words, layout. Leave out wishes about the content of this one page.
+Return a JSON array with 0 to 2 short rules, each a complete instruction, for example ["Keep sentences under 15 words"]. Return [] when nothing is about style.`;
+
+const RulesSchema = z.array(z.string().trim().min(3).max(160)).max(4);
+
+export async function recall(task: string, workspaceId: string): Promise<Recalled> {
+  const [rules, pages] = await Promise.all([
+    listStyleRules(workspaceId),
+    embedQuery(task).then((embedding) => searchPageMemories(embedding, workspaceId, MAX_PAGES, MIN_SIMILARITY)),
+  ]);
+  return {
+    rules: rules.slice(0, MAX_RULES).map(({ rule }) => rule),
+    pages: pages.map(({ content }) => content),
+  };
 }
 
-export async function memoryAgent(input: AgentInput): Promise<AgentOutput> {
-  logger.info({ task: input.task, workspaceId: input.workspaceId }, 'MemoryAgent started');
-
-  if (!input.context) throw new Error('MemoryAgent requires context (document to memorize)');
-
-  const summary = stripMarkdown(input.context).substring(0, 800);
-
-  const [embedding] = await embedTexts([summary]);
-  if (!embedding) throw new Error('MemoryAgent: embedding generation failed');
-
-  const longTermMemory = await saveLongTermMemory({
-    workspaceId: input.workspaceId,
-    content: summary,
-    embedding,
-    importanceScore: 0.8,
+async function findRules(requests: string[]): Promise<string[]> {
+  if (requests.length === 0) return [];
+  const answer = await askModel({
+    tier: 'fast',
+    maxTokens: 400,
+    system: SYSTEM_PROMPT,
+    user: `Changes the person asked for:\n${requests.map((request) => `- ${request}`).join('\n')}`,
   });
+  return RulesSchema.parse(readJson(answer)).slice(0, 2);
+}
 
-  await saveStructuredMemory({
-    workspaceId: input.workspaceId,
-    key: `task:${Date.now()}`,
-    value: { task: input.task, summary, documentLength: input.context.length },
-    category: 'completed_tasks',
-  });
+function shorten(text: string): string {
+  if (text.length <= PAGE_MEMORY_LENGTH) return text;
+  const lastSentence = text.lastIndexOf('. ', PAGE_MEMORY_LENGTH - 1);
+  return text.slice(0, lastSentence > 0 ? lastSentence + 1 : PAGE_MEMORY_LENGTH);
+}
 
-  const result = AgentOutputSchema.parse({
-    agentName: 'memory',
-    output: `Saved to long-term memory (id: ${longTermMemory.id}) and structured memory.`,
-    confidence: 9,
-    metadata: {
-      longTermMemoryId: longTermMemory.id,
-      summaryLength: summary.length,
-    },
-  });
+async function rememberPage(task: string, markdown: string, workspaceId: string): Promise<void> {
+  const page = parsePage(markdown);
+  const text = sentencesOf(page)
+    .map((sentence) => sentence.text)
+    .join(' ');
+  const content = shorten(`${titleOf(page) ?? task}: ${text}`);
+  const [embedding] = await embedTexts([content]);
+  if (embedding) await savePageMemory({ workspaceId, content, embedding });
+}
 
-  logger.info({ longTermMemoryId: longTermMemory.id }, 'MemoryAgent complete');
-  return result;
+export async function remember(
+  input: { task: string; markdown: string; requests: string[] },
+  workspaceId: string,
+): Promise<string[]> {
+  const [rules] = await Promise.all([
+    findRules(input.requests).catch((error: unknown) => {
+      logger.warn({ err: error }, 'No style rules were learned');
+      return [];
+    }),
+    rememberPage(input.task, input.markdown, workspaceId).catch((error: unknown) => {
+      logger.warn({ err: error }, 'The page was not saved to memory');
+    }),
+  ]);
+  for (const rule of rules) await saveStyleRule(workspaceId, rule, input.task);
+  return rules;
 }

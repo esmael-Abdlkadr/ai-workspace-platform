@@ -4,10 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
+import { cn } from '@/lib/utils';
 
-type Props = { label?: string; className?: string; style?: React.CSSProperties };
-
-export function TryDemoButton({ label = 'Try it without an account', className, style }: Props) {
+export function TryDemoButton({ className }: { className?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,13 +24,18 @@ export function TryDemoButton({ label = 'Try it without an account', className, 
   };
 
   return (
-    <span className="inline-flex flex-col items-center gap-2">
-      <button type="button" onClick={() => void startDemo()} disabled={loading} className={className} style={style}>
-        {label}
-        {loading ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />}
+    <span className={cn('inline-flex flex-col gap-2', className)}>
+      <button
+        type="button"
+        onClick={() => void startDemo()}
+        disabled={loading}
+        className="flex h-13 items-center justify-center gap-2.5 whitespace-nowrap rounded-lg bg-action px-6 text-base font-semibold transition-colors hover:bg-action-hover disabled:opacity-60"
+      >
+        Try it without an account
+        {loading ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
       </button>
       {error && (
-        <span role="alert" className="text-xs" style={{ color: 'var(--danger)' }}>
+        <span role="alert" className="text-sm text-critic">
           {error}
         </span>
       )}
