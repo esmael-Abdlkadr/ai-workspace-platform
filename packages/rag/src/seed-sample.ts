@@ -38,7 +38,9 @@ async function addPages(workspaceId: string, documentIds: Map<string, string>): 
       return { ...passage, documentId };
     });
     const task = await createTask({ workspaceId, prompt });
-    for (const { version: _version, ...draft } of drafts) await addDraft({ taskId: task.id, ...draft });
+    for (const { markdown, checks, score, feedback, request } of drafts) {
+      await addDraft({ taskId: task.id, markdown, checks, score, feedback, request });
+    }
     await updateTask(task.id, {
       status,
       result,

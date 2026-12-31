@@ -99,7 +99,7 @@ after(async () => {
   await Promise.all([db.$client.end(), migrationClient.end()]);
 });
 
-test('a run stops for a person, with a proof for every sentence', async () => {
+void test('a run stops for a person, with a proof for every sentence', async () => {
   const { task, drafts } = await loadRun(await newRun());
 
   assert.equal(task.status, 'review');
@@ -110,10 +110,10 @@ test('a run stops for a person, with a proof for every sentence', async () => {
   assert.deepEqual(drafts[0]?.checks?.map(({ verdict }) => verdict), ['proved', 'proved']);
 });
 
-test('a sentence without a source goes back to the writer', async () => {
+void test('a sentence without a source goes back to the writer', async () => {
   let drafts = 0;
-  models.answers.writer = () => (drafts++ === 0 ? BAD_PAGE : GOOD_PAGE);
-  models.answers.critic = (question) => (question.includes('flowers') ? BAD_REVIEW : GOOD_REVIEW);
+  models.answers.writer = (): string => (drafts++ === 0 ? BAD_PAGE : GOOD_PAGE);
+  models.answers.critic = (question): string => (question.includes('flowers') ? BAD_REVIEW : GOOD_REVIEW);
   const run = await loadRun(await newRun());
 
   assert.deepEqual(run.drafts.map(({ score }) => score), [5, 9]);
@@ -121,9 +121,9 @@ test('a sentence without a source goes back to the writer', async () => {
   assert.match(second?.text ?? '', /Take the wrong detail out of "We also send flowers\."/);
 });
 
-test('the writer gets two more tries, then the person decides', async () => {
-  models.answers.writer = () => BAD_PAGE;
-  models.answers.critic = () => BAD_REVIEW;
+void test('the writer gets two more tries, then the person decides', async () => {
+  models.answers.writer = (): string => BAD_PAGE;
+  models.answers.critic = (): string => BAD_REVIEW;
   const id = await newRun();
   const run = await loadRun(id);
   assert.equal(run.task.status, 'review');
@@ -137,7 +137,7 @@ test('the writer gets two more tries, then the person decides', async () => {
   assert.deepEqual(cleaned?.checks?.map(({ verdict }) => verdict), ['proved', 'proved']);
 });
 
-test('a change request makes a new version and teaches a rule for the next page', async () => {
+void test('a change request makes a new version and teaches a rule for the next page', async () => {
   const id = await newRun();
   await changeRun(id, 'Make it shorter');
   const changed = await loadRun(id);
@@ -159,7 +159,7 @@ test('a change request makes a new version and teaches a rule for the next page'
   assert.match(question?.text ?? '', /- Keep pages short/);
 });
 
-test('a deleted rule is not used again', async () => {
+void test('a deleted rule is not used again', async () => {
   const id = await newRun();
   await changeRun(id, 'Make it shorter');
   await approveRun(id);
@@ -174,14 +174,14 @@ test('a deleted rule is not used again', async () => {
   assert.deepEqual(next.task.recalled, { rules: [], pages: [] });
 });
 
-test('nothing is learned when the person asked for no change', async () => {
+void test('nothing is learned when the person asked for no change', async () => {
   const id = await newRun();
   await approveRun(id);
   assert.deepEqual((await loadRun(id)).task.learned, []);
   assert.equal(models.questions.some(({ role }) => role === 'memory'), false);
 });
 
-test('busy models do not lose the last good draft', async () => {
+void test('busy models do not lose the last good draft', async () => {
   const id = await newRun();
   models.answers.writer = busy;
   await changeRun(id, 'Make it shorter');
@@ -191,16 +191,16 @@ test('busy models do not lose the last good draft', async () => {
   assert.equal(drafts.length, 1);
 });
 
-test('without a critic the words are still compared', async () => {
+void test('without a critic the words are still compared', async () => {
   models.answers.critic = busy;
-  models.answers.writer = () => BAD_PAGE;
+  models.answers.writer = (): string => BAD_PAGE;
   const { task, drafts } = await loadRun(await newRun());
   assert.equal(task.status, 'review');
   assert.equal(drafts[0]?.score, null);
   assert.deepEqual(drafts[0]?.checks?.map(({ verdict }) => verdict), ['proved', 'proved', 'unsupported']);
 });
 
-test('a run without a first draft ends with a clear message', async () => {
+void test('a run without a first draft ends with a clear message', async () => {
   models.answers.writer = busy;
   const { task, drafts } = await loadRun(await newRun());
   assert.equal(task.status, 'error');
@@ -208,7 +208,7 @@ test('a run without a first draft ends with a clear message', async () => {
   assert.equal(drafts.length, 0);
 });
 
-test('a draft can be claimed only once', async () => {
+void test('a draft can be claimed only once', async () => {
   const id = await newRun();
   assert.deepEqual(await Promise.all([claimReview(id), claimReview(id)]).then((claims) => claims.sort()), [false, true]);
 });
