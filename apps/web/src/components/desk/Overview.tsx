@@ -21,10 +21,16 @@ export function Overview({ task, draft, sources }: Props) {
         <>
           <p className="text-2xl font-semibold leading-tight tracking-tight">
             {checked.unsupported === 0
-              ? 'Every sentence has a source.'
+              ? checked.unchecked === 0
+                ? 'Every sentence has a source.'
+                : 'Not fully checked.'
               : `${checked.unsupported} of ${checked.total} sentences ${checked.unsupported === 1 ? 'has' : 'have'} no source.`}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-soft">Click a sentence to see the words it came from.</p>
+          <p className="mt-2 text-sm leading-relaxed text-soft">
+            {checked.unchecked === 0
+              ? 'Click a sentence to see the words it came from.'
+              : `The critic did not check ${checked.unchecked} of ${checked.total} sentences. The app only found similar words. Click a sentence to see them, or check again.`}
+          </p>
         </>
       ) : (
         <p className="text-2xl font-semibold leading-tight tracking-tight">

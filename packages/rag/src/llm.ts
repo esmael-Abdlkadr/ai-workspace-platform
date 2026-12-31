@@ -4,6 +4,7 @@ import { logger } from '@workspace/db';
 
 const REQUEST_TIMEOUT_MS = 45_000;
 const MAX_WAIT_MS = 45_000;
+const BACKUP_MAX_TOKENS = 1000;
 const GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
 
@@ -17,7 +18,7 @@ export type CompletionOptions = {
   onText?: (textSoFar: string) => void;
 };
 
-type Candidate = { baseURL: string; apiKey: string; model: string };
+type Candidate = { baseURL: string; apiKey: string; model: string; maxTokens?: number };
 
 export class ModelsBusyError extends Error {
   readonly status = 429;
@@ -37,7 +38,12 @@ function candidates(tier: CompletionOptions['tier']): Candidate[] {
   const order = { strong: [strong, fast, backup], fast: [fast, backup] };
 
   const groq = groqKey
-    ? order[tier].map((model) => ({ baseURL: GROQ_BASE_URL, apiKey: groqKey, model }))
+    ? order[tier].map((model) => ({
+        baseURL: GROQ_BASE_URL,
+        apiKey: groqKey,
+        model,
+        ...(model === backup ? { maxTokens: BACKUP_MAX_TOKENS } : {}),
+      }))
     : [];
   const gemini = geminiKey
     ? [
@@ -78,7 +84,7 @@ async function request(candidate: Candidate, options: CompletionOptions): Promis
     model: candidate.model,
     messages: options.messages,
     temperature: options.temperature,
-    max_completion_tokens: options.maxTokens,
+    max_completion_tokens: Math.min(options.maxTokens, candidate.maxTokens ?? options.maxTokens),
     ...(candidate.model.includes('gpt-oss') ? { reasoning_effort: 'low' as const } : {}),
   };
 

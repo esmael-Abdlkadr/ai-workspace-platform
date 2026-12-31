@@ -25,6 +25,12 @@ function marksOf(inks: string[]): string {
   return `repeating-linear-gradient(90deg, ${stops.join(', ')})`;
 }
 
+const ACTIONS: Partial<Record<Check['verdict'], string>> = {
+  proved: 'Show the source.',
+  unchecked: 'Not checked. Show the similar words.',
+  unsupported: 'No source found. Show why.',
+};
+
 function sentenceProps(sentence: Sentence, { checks, inkOf, selected, onSelect }: Look) {
   const check = checks?.get(sentence.id);
   const inks = [...new Set((check?.proofs ?? []).map((proof) => inkOf(proof.passage)))];
@@ -39,7 +45,8 @@ function sentenceProps(sentence: Sentence, { checks, inkOf, selected, onSelect }
       '--order': sentence.id,
     } as CSSProperties,
   };
-  if (verdict !== 'proved' && verdict !== 'unsupported') return base;
+  const action = check && ACTIONS[check.verdict];
+  if (!action) return base;
 
   const toggle = () => onSelect(chosen ? null : sentence.id);
   return {
@@ -48,7 +55,7 @@ function sentenceProps(sentence: Sentence, { checks, inkOf, selected, onSelect }
     role: 'button',
     tabIndex: 0,
     'aria-pressed': chosen,
-    'aria-label': `${sentence.text} ${verdict === 'proved' ? 'Show the source.' : 'No source found. Show why.'}`,
+    'aria-label': `${sentence.text} ${action}`,
     onClick: toggle,
     onKeyDown: (event: React.KeyboardEvent) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -171,7 +178,7 @@ function PrintedSources({ checks, passages }: { checks: Check[]; passages: Sheet
       checks.flatMap((check) =>
         check.proofs.map((proof) => {
           const title = passages.find((passage) => passage.number === proof.passage)?.documentTitle;
-          return `${title}: “${proof.quote.replace(/\s+/g, ' ')}”`;
+          return `${title}: “${proof.quote.replace(/\s+/g, ' ')}”${check.verdict === 'unchecked' ? ' (not checked)' : ''}`;
         }),
       ),
     ),

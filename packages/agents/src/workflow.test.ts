@@ -15,7 +15,7 @@ import {
   type Run,
 } from '@workspace/db';
 import { ingest } from '@workspace/rag';
-import { approveRun, changeRun, removeUnsupportedSentences, startRun } from './index.js';
+import { approveRun, changeRun, checkAgain, removeUnsupportedSentences, startRun } from './index.js';
 import { useFakeModels, type FakeModels } from './testing/fake-models.js';
 
 const OWNER = `test-${process.pid}`;
@@ -25,17 +25,17 @@ const BAD_PAGE = `${GOOD_PAGE} We also send flowers [1].`;
 
 const GOOD_REVIEW = JSON.stringify({
   sentences: [
-    { n: 1, answer: 'yes', proof: [{ passage: 1, words: 'returns of unopened bags within 30 days' }] },
-    { n: 2, answer: 'yes', proof: [{ passage: 1, words: 'The label is free inside the country' }] },
+    { n: 1, yes: ['L1'] },
+    { n: 2, yes: ['L2'] },
   ],
   score: 9,
   feedback: 'Ready.',
 });
 const BAD_REVIEW = JSON.stringify({
   sentences: [
-    { n: 1, answer: 'yes', proof: [{ passage: 1, words: 'returns of unopened bags within 30 days' }] },
-    { n: 2, answer: 'yes', proof: [{ passage: 1, words: 'The label is free inside the country' }] },
-    { n: 3, answer: 'no', why: 'The documents say nothing about flowers.' },
+    { n: 1, yes: ['L1'] },
+    { n: 2, yes: ['L2'] },
+    { n: 3, no: 'Flowers are not in L2.' },
   ],
   score: 9,
   feedback: 'Remove the flowers.',
@@ -108,6 +108,7 @@ void test('a run stops for a person, with a proof for every sentence', async () 
   assert.equal(task.research?.passages.length, 1);
   assert.equal(drafts.length, 1);
   assert.deepEqual(drafts[0]?.checks?.map(({ verdict }) => verdict), ['proved', 'proved']);
+  assert.deepEqual(drafts[0]?.checks?.[1]?.proofs, [{ passage: 1, quote: 'The label is free inside the country' }]);
 });
 
 void test('a sentence without a source goes back to the writer', async () => {
@@ -117,6 +118,7 @@ void test('a sentence without a source goes back to the writer', async () => {
   const run = await loadRun(await newRun());
 
   assert.deepEqual(run.drafts.map(({ score }) => score), [5, 9]);
+  assert.equal(run.drafts[0]?.checks?.[2]?.note, 'Flowers are not in the document.');
   const second = models.questions.filter(({ role }) => role === 'writer')[1];
   assert.match(second?.text ?? '', /Take the wrong detail out of "We also send flowers\."/);
 });
@@ -191,13 +193,41 @@ void test('busy models do not lose the last good draft', async () => {
   assert.equal(drafts.length, 1);
 });
 
-void test('without a critic the words are still compared', async () => {
+void test('without a critic nothing is called proved, and the person can check again', async () => {
   models.answers.critic = busy;
   models.answers.writer = (): string => BAD_PAGE;
-  const { task, drafts } = await loadRun(await newRun());
+  const id = await newRun();
+  const { task, drafts } = await loadRun(id);
   assert.equal(task.status, 'review');
   assert.equal(drafts[0]?.score, null);
-  assert.deepEqual(drafts[0]?.checks?.map(({ verdict }) => verdict), ['proved', 'proved', 'unsupported']);
+  assert.deepEqual(drafts[0]?.checks?.map(({ verdict }) => verdict), ['unchecked', 'unchecked', 'unsupported']);
+
+  assert.equal(await claimReview(id), true);
+  assert.equal(await checkAgain(id), false);
+  assert.deepEqual((await loadRun(id)).drafts, drafts);
+
+  models.answers.critic = (): string => BAD_REVIEW;
+  assert.equal(await claimReview(id), true);
+  assert.equal(await checkAgain(id), true);
+  const checked = await loadRun(id);
+  assert.equal(checked.task.status, 'review');
+  assert.equal(checked.drafts.length, 1);
+  assert.equal(checked.drafts[0]?.score, 5);
+  assert.deepEqual(checked.drafts[0]?.checks?.map(({ verdict }) => verdict), ['proved', 'proved', 'unsupported']);
+});
+
+void test('the critic is asked once more when its answer is broken or skips a sentence', async () => {
+  const half = JSON.stringify({ ...(JSON.parse(GOOD_REVIEW) as { sentences: unknown[] }), sentences: [] });
+  const wrongLine = GOOD_REVIEW.replace('L2', 'L99');
+  for (const first of ['This page looks fine to me.', half, wrongLine]) {
+    let asked = 0;
+    models.answers.critic = (): string => (asked++ === 0 ? first : GOOD_REVIEW);
+    const { drafts } = await loadRun(await newRun());
+    assert.equal(asked, 2);
+    assert.equal(drafts.length, 1);
+    assert.equal(drafts[0]?.score, 9);
+    assert.deepEqual(drafts[0]?.checks?.map(({ verdict }) => verdict), ['proved', 'proved']);
+  }
 });
 
 void test('a run without a first draft ends with a clear message', async () => {

@@ -6,6 +6,7 @@ const LIMITS = {
   account: { perVisitor: 8, perDay: 300 },
   agents: { perVisitor: 3, perDay: 20 },
   changes: { perVisitor: 4, perDay: 25 },
+  checks: { perVisitor: 6, perDay: 30 },
   chat: { perVisitor: 20, perDay: 120 },
   documents: { perVisitor: 5, perDay: 60 },
 } satisfies Record<string, QuotaLimits>;
@@ -16,6 +17,7 @@ const VISITOR_MESSAGES: Record<LimitKind, string> = {
   account: 'Too many new accounts from your network today. Please come back tomorrow.',
   agents: 'You used your 3 free agent runs for today. Please come back tomorrow.',
   changes: 'You used your 4 free change requests for today. You can still approve the page.',
+  checks: 'You used your 6 free checks for today. You can still approve the page.',
   chat: 'You used your 20 free messages for today. Please come back tomorrow.',
   documents: 'You added your 5 free documents for today. Please come back tomorrow.',
 };

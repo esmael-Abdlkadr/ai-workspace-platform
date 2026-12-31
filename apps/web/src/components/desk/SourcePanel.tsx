@@ -37,6 +37,13 @@ export function SourcePanel({ markdown, checks, passages, inkOf, sources, senten
         </div>
       )}
 
+      {check.verdict === 'unchecked' && (
+        <div role="status" className="bg-shell p-4">
+          <p className="font-semibold">Not checked</p>
+          <p className="mt-1 text-sm leading-relaxed">{check.note}</p>
+        </div>
+      )}
+
       {documentIds.map((id, index) => {
         const found = proofs.filter(({ source }) => source.documentId === id);
         const first = found[0];
@@ -45,7 +52,7 @@ export function SourcePanel({ markdown, checks, passages, inkOf, sources, senten
         const stillExists = sources.some((source) => source.id === id);
         const whole = textOf(id);
         return (
-          <section key={id} data-source={id} className={index > 0 || check.verdict === 'unsupported' ? 'mt-6 border-t border-line pt-5' : ''}>
+          <section key={id} data-source={id} className={index > 0 || check.verdict !== 'proved' ? 'mt-6 border-t border-line pt-5' : ''}>
             <h2 className="flex items-center gap-2.5 text-sm font-semibold" style={{ color: ink }}>
               <span className="size-3 shrink-0 rounded-[2px]" style={{ background: ink }} />
               {first.source.documentTitle}

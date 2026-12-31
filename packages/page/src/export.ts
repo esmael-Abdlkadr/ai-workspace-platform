@@ -38,9 +38,10 @@ export function exportWithSources(text: CheckedText, passages: Passage[]): strin
   const checks = new Map(text.checks.map((check) => [check.sentence, check]));
 
   const body = writePage(parsePage(text.markdown), (sentence) => {
-    const marks = (checks.get(sentence.id)?.proofs ?? []).map((proof) => {
+    const check = checks.get(sentence.id);
+    const marks = (check?.proofs ?? []).map((proof) => {
       const title = passages.find((passage) => passage.number === proof.passage)?.documentTitle ?? 'Source';
-      const note = `${title}: "${proof.quote.replace(/\s+/g, ' ')}"`;
+      const note = `${title}: "${proof.quote.replace(/\s+/g, ' ')}"${check?.verdict === 'unchecked' ? ' (not checked)' : ''}`;
       if (!notes.includes(note)) notes.push(note);
       return `[^${notes.indexOf(note) + 1}]`;
     });

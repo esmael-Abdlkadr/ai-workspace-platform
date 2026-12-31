@@ -130,6 +130,12 @@ input, textarea { caret-color: var(--accent); }
 .sentence[data-verdict='unsupported']:hover, .sentence[data-verdict='unsupported'][data-selected] {
   background-color: color-mix(in srgb, var(--critic) 16%, transparent);
 }
+.sentence[data-verdict='unchecked'] {
+  text-decoration: underline dotted var(--soft) 2px;
+  text-underline-offset: 5px;
+}
+.sentence[data-verdict='unchecked']:hover { background-color: color-mix(in srgb, var(--soft) 9%, transparent); }
+.sentence[data-verdict='unchecked'][data-selected] { background-color: color-mix(in srgb, var(--soft) 16%, transparent); }
 .sentence[data-verdict='plain'], .sentence[data-verdict='waiting'] { cursor: default; }
 
 @keyframes ink-in { from { background-size: 0 1.5px; } }

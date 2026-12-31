@@ -5,4 +5,4 @@ export type { CriticFinding, Span } from './proof.js';
 export { exportWithSources, removeUnsupported, writePage } from './export.js';
 export { compareVersions } from './compare.js';
 export type { Change } from './compare.js';
-export { joinPassages } from './document.js';
+export { joinPassages, linesOf } from './document.js';
