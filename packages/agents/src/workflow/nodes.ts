@@ -1,107 +1,102 @@
-import { logger, updateTask } from '@workspace/db';
-import { researcherAgent } from '../researcher.js';
-import { writerAgent } from '../writer.js';
-import { criticAgent } from '../critic.js';
-import { memoryAgent } from '../memory.js';
+import {
+  addDraft,
+  completeTask,
+  listDrafts,
+  updateDraft,
+  updateTask,
+  type Research,
+} from '@workspace/db';
+import { parsePage, writePage } from '@workspace/page';
+import { RunProblem } from '../base.js';
+import { PASS_SCORE, review } from '../critic.js';
+import { recall, remember } from '../memory.js';
+import { research, researchMore } from '../researcher.js';
+import { write } from '../writer.js';
 import type { WorkflowState } from './state.js';
 
-const MAX_RETRIES = 3;
+const MAX_ATTEMPTS = 3;
+const LIVE_TEXT_EVERY_MS = 400;
 
-export async function researcherNode(
-  state: WorkflowState,
-): Promise<Partial<WorkflowState>> {
-  logger.info({ taskId: state.taskId }, 'Node: researcher started');
-  await updateTask(state.taskId, { currentStep: 'researcher' }).catch(() => undefined);
-  try {
-    const result = await researcherAgent({ task: state.prompt, workspaceId: state.workspaceId });
-    logger.info({ taskId: state.taskId }, 'Node: researcher complete');
-    return { researchResult: result.output };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    logger.error({ taskId: state.taskId, error: message }, 'Node: researcher failed');
-    return { error: `Researcher failed: ${message}` };
-  }
+type Update = Partial<WorkflowState>;
+
+export async function recallNode({ taskId, prompt, workspaceId }: WorkflowState): Promise<Update> {
+  await updateTask(taskId, { currentStep: 'recall' });
+  const recalled = await recall(prompt, workspaceId);
+  await updateTask(taskId, { recalled });
+  return { recalled };
 }
 
-export async function writerNode(state: WorkflowState): Promise<Partial<WorkflowState>> {
-  if (state.error) return {};
-  const isRetry = state.criticFeedback !== null;
-  logger.info({ taskId: state.taskId, retryCount: state.retryCount, isRetry }, 'Node: writer started');
-  await updateTask(state.taskId, { currentStep: 'writer' }).catch(() => undefined);
-  try {
-    const context = isRetry
-      ? `Research:\n${state.researchResult}\n\nPrevious draft:\n${state.draftDocument}\n\nReviewer feedback to address:\n${state.criticFeedback}`
-      : (state.researchResult ?? '');
-
-    const result = await writerAgent({
-      task: state.prompt,
-      workspaceId: state.workspaceId,
-      context,
-    });
-    logger.info({ taskId: state.taskId }, 'Node: writer complete');
-    return { draftDocument: result.output, retryCount: isRetry ? state.retryCount + 1 : state.retryCount };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    logger.error({ taskId: state.taskId, error: message }, 'Node: writer failed');
-    return { error: `Writer failed: ${message}` };
+export async function researcherNode(state: WorkflowState): Promise<Update> {
+  await updateTask(state.taskId, { currentStep: 'researcher' });
+  const found: Research = state.request
+    ? await researchMore(state.research, state.request, state.workspaceId)
+    : await research(state.prompt, state.workspaceId);
+  if (found.passages.length === 0) {
+    throw new RunProblem('Your documents hold nothing about this. Add a document, or ask for another page.');
   }
+  await updateTask(state.taskId, { research: found });
+  return { research: found };
 }
 
-export async function criticNode(state: WorkflowState): Promise<Partial<WorkflowState>> {
-  if (state.error) return {};
-  logger.info({ taskId: state.taskId }, 'Node: critic started');
-  await updateTask(state.taskId, { currentStep: 'critic' }).catch(() => undefined);
-  try {
-    const result = await criticAgent({
-      task: state.prompt,
-      workspaceId: state.workspaceId,
-      context: `Research findings:\n${state.researchResult}\n\nDocument to review:\n${state.draftDocument}`,
-    });
-    const score = result.confidence;
-    const feedback = (result.metadata?.['feedback'] as string) ?? '';
-    logger.info({ taskId: state.taskId, score, feedback }, 'Node: critic complete');
-    const review = { score, feedback };
-    await updateTask(state.taskId, { reviews: [...state.reviews, review] });
-    return { criticScore: score, criticFeedback: feedback, reviews: [review] };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    logger.error({ taskId: state.taskId, error: message }, 'Node: critic failed');
-    return { error: `Critic failed: ${message}` };
-  }
+export async function writerNode(state: WorkflowState): Promise<Update> {
+  await updateTask(state.taskId, { currentStep: 'writer' });
+  const { id } = await addDraft({
+    taskId: state.taskId,
+    request: state.attempts === 0 ? state.request : null,
+  });
+
+  let saving = Promise.resolve();
+  let savedAt = 0;
+  const markdown = await write({
+    task: state.prompt,
+    passages: state.research.passages,
+    recalled: state.recalled,
+    ...(state.draft ? { previous: { markdown: state.draft.markdown, corrections: state.corrections } } : {}),
+    onText: (text) => {
+      if (Date.now() - savedAt < LIVE_TEXT_EVERY_MS) return;
+      savedAt = Date.now();
+      saving = saving.then(() => updateDraft(id, { markdown: text })).catch(() => undefined);
+    },
+  });
+  await saving;
+  await updateDraft(id, { markdown });
+  return { draft: { id, markdown } };
 }
 
-export async function memoryNode(state: WorkflowState): Promise<Partial<WorkflowState>> {
-  logger.info({ taskId: state.taskId }, 'Node: memory started');
-  await updateTask(state.taskId, { currentStep: 'memory' }).catch(() => undefined);
-  try {
-    await memoryAgent({
-      task: state.prompt,
-      workspaceId: state.workspaceId,
-      context: state.draftDocument ?? '',
-    });
-    logger.info({ taskId: state.taskId }, 'Node: memory complete');
-    return { finalDocument: state.draftDocument };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    logger.error({ taskId: state.taskId, error: message }, 'Node: memory failed');
-    return { finalDocument: state.draftDocument, error: `Memory failed: ${message}` };
-  }
+export async function criticNode(state: WorkflowState): Promise<Update> {
+  const { draft } = state;
+  if (!draft) throw new Error('The critic has no draft to check');
+  await updateTask(state.taskId, { currentStep: 'critic' });
+  const { checks, score, feedback, corrections } = await review({
+    task: state.prompt,
+    markdown: draft.markdown,
+    passages: state.research.passages,
+    request: state.request,
+  });
+  await updateDraft(draft.id, { checks, score, feedback });
+  return { score, corrections, attempts: state.attempts + 1 };
 }
 
-export function errorNode(state: WorkflowState): Partial<WorkflowState> {
-  const reason = state.error ?? 'Unknown error';
-  logger.error({ taskId: state.taskId, reason }, 'Node: error — workflow terminated');
-  return { error: reason };
+export async function waitNode({ taskId }: WorkflowState): Promise<Update> {
+  await updateTask(taskId, { status: 'review', currentStep: null });
+  return {};
 }
 
-export function routeAfterCritic(
-  state: WorkflowState,
-): 'writer' | 'memory' | 'error' {
-  if (state.error) return 'error';
-  if (state.retryCount >= MAX_RETRIES) {
-    logger.warn({ taskId: state.taskId, criticScore: state.criticScore }, 'Max retries reached — accepting draft as final');
-    return 'memory';
-  }
-  if ((state.criticScore ?? 0) < 7) return 'writer';
-  return 'memory';
+export async function memoryNode({ taskId, prompt, workspaceId, draft }: WorkflowState): Promise<Update> {
+  if (!draft) throw new Error('There is no draft to approve');
+  await updateTask(taskId, { currentStep: 'memory' });
+  const requests = (await listDrafts(taskId)).flatMap(({ request }) => request ?? []);
+  const learned = await remember({ task: prompt, markdown: draft.markdown, requests }, workspaceId);
+  await updateTask(taskId, { learned, currentStep: null });
+  await completeTask(taskId, writePage(parsePage(draft.markdown)));
+  return {};
+}
+
+export function routeFromStart({ entry }: WorkflowState): 'recall' | 'researcher' | 'memory' {
+  if (entry === 'approve') return 'memory';
+  return entry === 'change' ? 'researcher' : 'recall';
+}
+
+export function routeAfterCritic({ score, attempts }: WorkflowState): 'writer' | 'wait' {
+  return score !== null && score < PASS_SCORE && attempts < MAX_ATTEMPTS ? 'writer' : 'wait';
 }

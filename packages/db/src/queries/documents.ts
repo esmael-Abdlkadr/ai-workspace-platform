@@ -18,7 +18,7 @@ export async function listDocuments(workspaceId: string): Promise<Document[]> {
     .select()
     .from(documents)
     .where(eq(documents.workspaceId, workspaceId))
-    .orderBy(documents.createdAt);
+    .orderBy(documents.createdAt, documents.title);
 }
 
 export async function updateDocumentStatus(

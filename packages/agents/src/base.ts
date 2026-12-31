@@ -1,15 +1,28 @@
 import { complete, type CompletionOptions } from '@workspace/rag';
 
-const MAX_OUTPUT_TOKENS = 2500;
+type Question = Pick<CompletionOptions, 'tier' | 'maxTokens' | 'onText'> & { system: string; user: string };
 
-export function askModel(system: string, user: string, tier: CompletionOptions['tier']): Promise<string> {
+export class RunProblem extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RunProblem';
+  }
+}
+
+export function askModel({ system, user, ...options }: Question): Promise<string> {
   return complete({
-    tier,
+    ...options,
     temperature: 0.3,
-    maxTokens: MAX_OUTPUT_TOKENS,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
   });
+}
+
+export function readJson(answer: string): unknown {
+  const start = answer.search(/[[{]/);
+  const end = Math.max(answer.lastIndexOf(']'), answer.lastIndexOf('}'));
+  if (start === -1 || end < start) throw new Error('The model did not answer with JSON');
+  return JSON.parse(answer.slice(start, end + 1));
 }

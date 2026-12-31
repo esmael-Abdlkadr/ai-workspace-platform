@@ -29,6 +29,7 @@
     "db:studio": "drizzle-kit studio --config=drizzle.config.ts"
   },
   "dependencies": {
+    "@workspace/page": "workspace:*",
     "drizzle-orm": "^0.45.1",
     "pino": "^9.14.0",
     "postgres": "^3.4.8"

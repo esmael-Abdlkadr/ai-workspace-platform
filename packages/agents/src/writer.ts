@@ -1,35 +1,61 @@
-import { logger } from '@workspace/db';
+import type { Recalled } from '@workspace/db';
+import type { Passage } from '@workspace/page';
 import { askModel } from './base.js';
-import { AgentOutputSchema } from './types.js';
-import type { AgentInput, AgentOutput } from './types.js';
+import { describePassages } from './researcher.js';
 
-const SYSTEM_PROMPT = `You are a professional writer. Turn research findings into a clear markdown document that answers the task.
+const SYSTEM_PROMPT = `You write clear pages from numbered passages of a company's documents. Return markdown only.
 
-Requirements:
-- Start with a # title, use ## sections, and keep it under 450 words
-- Use only facts that are in the findings. Never add tips, options, channels or promises that are not there
-- Write short, plain sentences. Leave out filler and sales language
-- Answer the task directly and leave out findings that do not matter for it
-- When a previous draft and reviewer feedback are given, fix every point and keep the good parts`;
+Facts:
+- Use only facts that the passages state. Never add tips, options, channels, reasons or promises
+- End every sentence, list item and table row with the number of the passage it comes from, like this: The label is free [2].
+- Do not calculate new numbers and do not join facts in a way the passages do not
+- If the passages do not answer a part of the task, leave that part out
 
-export async function writerAgent(input: AgentInput): Promise<AgentOutput> {
-  logger.info({ task: input.task }, 'WriterAgent started');
+Form:
+- Start with one # title, use ## sections, and stay under 350 words
+- Write short, plain sentences with one fact each. No sales language, no bold text, no introduction about the page
+- Use a table only to compare things`;
 
-  if (!input.context) throw new Error('WriterAgent requires context (research findings)');
+export type WriterInput = {
+  task: string;
+  passages: Passage[];
+  recalled: Recalled;
+  previous?: { markdown: string; corrections: string[] };
+  onText?: (textSoFar: string) => void;
+};
 
-  const output = await askModel(
-    SYSTEM_PROMPT,
-    `Task: ${input.task}\n\nResearch Findings:\n${input.context}\n\nWrite the markdown document now:`,
-    'strong',
-  );
+function describeMemory({ rules, pages }: Recalled): string {
+  const parts = [
+    rules.length > 0 ? `Style rules this team asked for before. Follow them:\n${rules.map((rule) => `- ${rule}`).join('\n')}` : '',
+    pages.length > 0
+      ? `Earlier pages of this team. Use the same words for the same things, but take no facts from them:\n${pages.join('\n')}`
+      : '',
+  ];
+  return parts.filter(Boolean).join('\n\n');
+}
 
-  const result = AgentOutputSchema.parse({
-    agentName: 'writer',
-    output,
-    confidence: 7,
-    metadata: { wordCount: output.split(/\s+/).length },
+function describePrevious(previous: WriterInput['previous']): string {
+  if (!previous) return '';
+  return `Your previous draft:\n${previous.markdown}\n\nChange this, and keep everything else:\n${previous.corrections.map((item) => `- ${item}`).join('\n')}`;
+}
+
+export async function write({ task, passages, recalled, previous, onText }: WriterInput): Promise<string> {
+  const user = [
+    `Task: ${task}`,
+    `Passages:\n${describePassages(passages)}`,
+    describeMemory(recalled),
+    describePrevious(previous),
+    'Write the page now.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  const answer = await askModel({
+    tier: 'strong',
+    maxTokens: 2500,
+    system: SYSTEM_PROMPT,
+    user,
+    ...(onText ? { onText } : {}),
   });
-
-  logger.info({ wordCount: result.metadata?.wordCount }, 'WriterAgent complete');
-  return result;
+  return answer.replace(/^```(?:markdown|md)?\n|\n```$/g, '').trim();
 }

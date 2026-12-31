@@ -28,6 +28,10 @@ export function invalid(message: string): NextResponse {
   return NextResponse.json({ error: message }, { status: 400 });
 }
 
+export function conflict(message: string): NextResponse {
+  return NextResponse.json({ error: message }, { status: 409 });
+}
+
 export function badRequest(issues: ZodIssue[]): NextResponse {
   return NextResponse.json({ error: 'Validation failed', issues }, { status: 400 });
 }

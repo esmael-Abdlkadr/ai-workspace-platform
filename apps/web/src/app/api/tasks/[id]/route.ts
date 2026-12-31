@@ -1,25 +1,13 @@
-import { headers } from 'next/headers';
-import { getTask, getWorkspaceByIdAndUser } from '@workspace/db';
-import { auth } from '@/lib/auth';
-import { ok, notFound, unauthorized, forbidden, failure } from '@/lib/api-response';
+import { getRun } from '@workspace/db';
+import { taskAccess } from '@/lib/access';
+import { failure, ok } from '@/lib/api-response';
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) return unauthorized();
-
-    const { id } = await params;
-    const task = await getTask(id);
-    if (!task) return notFound('Task not found');
-
-    const workspace = await getWorkspaceByIdAndUser(task.workspaceId, session.user.id);
-    if (!workspace) return forbidden('Access denied');
-
-    return ok({ task });
+    const { granted: task, denied } = await taskAccess((await params).id);
+    if (denied) return denied;
+    return ok(await getRun(task.id));
   } catch (err) {
-    return failure(err, 'Something went wrong. Please try again.');
+    return failure(err, 'This page could not be loaded. Please try again.');
   }
 }

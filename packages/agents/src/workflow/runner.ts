@@ -1,66 +1,115 @@
-import { logger, createTask, completeTask, failTask, updateTask, saveNotionReference, type Task } from '@workspace/db';
-import { NotionPublisher, isNotionConfigured } from '@workspace/notion';
-import { compiledGraph } from './graph.js';
-import type { WorkflowState } from './state.js';
+import {
+  addDraft,
+  deleteDraft,
+  failTask,
+  getRun,
+  logger,
+  saveNotionReference,
+  updateTask,
+  type Draft,
+  type Run,
+} from '@workspace/db';
+import { isNotionConfigured, NotionPublisher } from '@workspace/notion';
+import { removeUnsupported } from '@workspace/page';
+import { ModelsBusyError } from '@workspace/rag';
+import { RunProblem } from '../base.js';
+import { workflow } from './graph.js';
+import type { Entry, WorkflowState } from './state.js';
 
-export class WorkflowRunner {
-  async run(prompt: string, workspaceId: string, existingTaskId?: string): Promise<Task> {
-    const task = existingTaskId
-      ? await updateTask(existingTaskId, { status: 'running' })
-      : await createTask({ prompt, workspaceId, status: 'running' });
-    logger.info({ taskId: task.id, prompt }, 'WorkflowRunner started');
+const NOTHING_RECALLED = { rules: [], pages: [] };
+const NOTHING_FOUND = { queries: [], passages: [] };
 
-    const threadId = task.id;
+async function loadRun(taskId: string): Promise<Run> {
+  const run = await getRun(taskId);
+  if (!run) throw new Error(`Task ${taskId} not found`);
+  return run;
+}
 
-    try {
-      const initialState: Partial<WorkflowState> = {
-        taskId: task.id,
-        prompt,
-        workspaceId,
-        researchResult: null,
-        draftDocument: null,
-        criticScore: null,
-        criticFeedback: null,
-        retryCount: 0,
-        finalDocument: null,
-        error: null,
-      };
+function checkedDraft(drafts: Draft[]): Draft | null {
+  return drafts.filter((draft) => draft.checks !== null).at(-1) ?? null;
+}
 
-      const finalState = await compiledGraph.invoke(initialState, {
-        configurable: { thread_id: threadId },
-      });
+function explain(error: unknown): string {
+  if (error instanceof RunProblem) return error.message;
+  if (error instanceof ModelsBusyError) return 'The free AI models are busy right now. Please try again in a few minutes.';
+  return 'The agents stopped because of a problem. Please try again.';
+}
 
-      await updateTask(task.id, { langgraphRunId: threadId });
+async function recover(taskId: string, error: unknown): Promise<void> {
+  logger.error({ taskId, err: error }, 'The run stopped');
+  const { drafts } = await loadRun(taskId);
+  const unfinished = drafts.filter((draft) => draft.checks === null);
+  await Promise.all(unfinished.map((draft) => deleteDraft(draft.id)));
 
-      if (finalState.finalDocument) {
-        logger.info(
-          { taskId: task.id, criticScore: finalState.criticScore, retryCount: finalState.retryCount },
-          'WorkflowRunner complete',
-        );
-        const completedTask = await completeTask(task.id, finalState.finalDocument);
-        if (!isNotionConfigured()) return completedTask;
-
-        try {
-          const publisher = new NotionPublisher();
-          const { pageId, pageUrl } = await publisher.publish(prompt, finalState.finalDocument);
-          await saveNotionReference({ taskId: task.id, notionPageId: pageId, notionPageUrl: pageUrl });
-          await updateTask(task.id, { notionPageUrl: pageUrl });
-          logger.info({ taskId: task.id, pageUrl }, 'WorkflowRunner: Notion page published');
-        } catch (notionError) {
-          const message = notionError instanceof Error ? notionError.message : String(notionError);
-          logger.warn({ taskId: task.id, error: message }, 'WorkflowRunner: Notion publish failed (non-fatal)');
-        }
-
-        return completedTask;
-      }
-
-      const errorMsg = finalState.error ?? 'Workflow ended without a final document';
-      logger.error({ taskId: task.id, error: errorMsg }, 'WorkflowRunner failed');
-      return failTask(task.id, errorMsg);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      logger.error({ taskId: task.id, error: message }, 'WorkflowRunner threw exception');
-      return failTask(task.id, message);
-    }
+  if (checkedDraft(drafts)) {
+    await updateTask(taskId, { status: 'review', currentStep: null, errorMessage: explain(error) });
+  } else {
+    await failTask(taskId, explain(error));
   }
+}
+
+async function publish(taskId: string): Promise<void> {
+  if (!isNotionConfigured()) return;
+  const { task } = await loadRun(taskId);
+  if (task.status !== 'complete' || !task.result) return;
+  try {
+    const { pageId, pageUrl } = await new NotionPublisher().publish(task.prompt, task.result);
+    await saveNotionReference({ taskId, notionPageId: pageId, notionPageUrl: pageUrl });
+    await updateTask(taskId, { notionPageUrl: pageUrl });
+  } catch (error) {
+    logger.warn({ taskId, err: error }, 'Publishing to Notion failed');
+  }
+}
+
+async function run(taskId: string, entry: Entry, request: string | null = null): Promise<void> {
+  try {
+    const { task, drafts } = await loadRun(taskId);
+    const latest = checkedDraft(drafts);
+    await updateTask(taskId, { status: 'running', errorMessage: null });
+
+    const state: WorkflowState = {
+      entry,
+      taskId,
+      request,
+      workspaceId: task.workspaceId,
+      prompt: task.prompt,
+      recalled: task.recalled ?? NOTHING_RECALLED,
+      research: task.research ?? NOTHING_FOUND,
+      draft: latest && { id: latest.id, markdown: latest.markdown },
+      corrections: request ? [request] : [],
+      score: null,
+      attempts: 0,
+    };
+    await workflow.invoke(state);
+  } catch (error) {
+    await recover(taskId, error);
+  }
+}
+
+export function startRun(taskId: string): Promise<void> {
+  return run(taskId, 'start');
+}
+
+export function changeRun(taskId: string, request: string): Promise<void> {
+  return run(taskId, 'change', request);
+}
+
+export async function approveRun(taskId: string): Promise<void> {
+  await run(taskId, 'approve');
+  await publish(taskId);
+}
+
+export async function removeUnsupportedSentences(taskId: string): Promise<void> {
+  const latest = checkedDraft((await loadRun(taskId)).drafts);
+  if (latest?.checks) {
+    const { markdown, checks } = removeUnsupported({ markdown: latest.markdown, checks: latest.checks });
+    await addDraft({
+      taskId,
+      markdown,
+      checks,
+      score: null,
+      feedback: 'The sentences without a source were removed.',
+    });
+  }
+  await updateTask(taskId, { status: 'review' });
 }

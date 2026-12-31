@@ -1,0 +1,1344 @@
+{
+  "documents": [
+    {
+      "title": "Returns and refunds",
+      "text": "# Returns and refunds\n\nHarbor Coffee accepts returns of unopened bags within 30 days of delivery. The customer writes to the support team with the order number and gets a return label by email. The label is free inside the country. Customers in other countries pay the return shipping themselves.\n\nRefunds go back to the original payment card within 5 working days after the parcel reaches the roastery. Gift cards are never refunded in cash.\n\nAn opened bag cannot be returned, but it can be exchanged once if the roast level was wrong or the bag arrived damaged. For a damaged bag, the customer sends one photo within 7 days of delivery and a new bag leaves the same day.\n\nCoffee machines have a two-year warranty. For the first 14 days a faulty machine is replaced. After that it is repaired, and a repair takes about 10 working days."
+    },
+    {
+      "title": "Shipping guide",
+      "text": "# Shipping guide\n\nOrders placed before 14:00 on a working day leave the roastery the same day. Later orders leave the next working day. Nothing is shipped on Saturday or Sunday.\n\nDelivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days.\n\nStandard shipping costs 4.90 euros. Orders over 60 euros ship free of charge inside the country. Express delivery costs 9.90 euros and arrives the next working day before noon.\n\nIf a parcel is more than 5 working days late, the support team opens a search with the carrier and sends a second parcel at no cost. The customer does not have to wait for the result of the search.\n\nSubscriptions ship on the first Monday of every month. A customer can pause, skip or cancel a subscription until the Thursday before."
+    },
+    {
+      "title": "Wholesale handbook",
+      "text": "# Wholesale handbook\n\nWholesale prices start at 20 kilos a month. Cafes that buy 20 to 49 kilos get 18 percent off the list price. Cafes that buy 50 kilos or more get 25 percent off and free delivery every week.\n\nA new wholesale account needs a tax number, one signed form and a first order of at least 20 kilos. The account is ready within 2 working days. Every new cafe gets a free 2-hour training for its staff.\n\nInvoices are due 14 days after delivery. After 30 days without payment, new deliveries stop until the invoice is paid. A cafe with three late payments in one year moves to payment before delivery.\n\nHarbor Coffee lends a grinder for free to cafes that buy 50 kilos or more. The grinder stays the property of Harbor Coffee and is checked every 6 months.\n\nKnown problem: in the last survey, cafes said that ordering by email is slow and that they often do not know when a delivery will arrive."
+    }
+  ],
+  "pages": [
+    {
+      "prompt": "A guide for a new cafe that wants to buy wholesale from us",
+      "status": "complete",
+      "result": "# Wholesale Buying Guide for New Cafés\n\n## Account Setup\n\nA new wholesale account requires a tax number, one signed form, and a first order of at least 20 kilos. The account is ready within 2 working days.\n\n## Pricing\n\nCafés that buy 20 to 49 kilos a month receive 18 % off the list price. Cafés that buy 50 kilos or more receive 25 % off the list price and free delivery every week.\n\n## Payment Terms\n\nInvoices are due 14 days after delivery. After 30 days without payment, new deliveries stop until the invoice is paid. A café with three late payments in one year moves to payment before delivery.\n\n## Delivery Times\n\nOrders placed before 14:00 on a working day leave the roastery the same day; later orders leave the next working day. Nothing is shipped on Saturday or Sunday. Delivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days.",
+      "recalled": {
+        "pages": [],
+        "rules": []
+      },
+      "learned": [
+        "Use one fact per sentence and keep each sentence short."
+      ],
+      "research": {
+        "queries": [
+          "A guide for a new cafe that wants to buy wholesale from us",
+          "What are the steps for a new cafe to place a wholesale order with a supplier?",
+          "What wholesale pricing, minimum order quantities, and payment terms should a new cafe expect?",
+          "What delivery options, shipping costs, and return policies apply to wholesale orders for a new cafe?"
+        ],
+        "passages": [
+          {
+            "number": 1,
+            "documentId": "Wholesale handbook",
+            "documentTitle": "Wholesale handbook",
+            "text": "# Wholesale handbook\n\nWholesale prices start at 20 kilos a month. Cafes that buy 20 to 49 kilos get 18 percent off the list price. Cafes that buy 50 kilos or more get 25 percent off and free delivery every week.\n\nA new wholesale account needs a tax number, one signed form and a first order of at least 20 kilos. The account is ready within 2 working days. Every new cafe gets a free 2-hour training for its staff."
+          },
+          {
+            "number": 2,
+            "documentId": "Wholesale handbook",
+            "documentTitle": "Wholesale handbook",
+            "text": "Invoices are due 14 days after delivery. After 30 days without payment, new deliveries stop until the invoice is paid. A cafe with three late payments in one year moves to payment before delivery.\n\nHarbor Coffee lends a grinder for free to cafes that buy 50 kilos or more. The grinder stays the property of Harbor Coffee and is checked every 6 months.\n\nKnown problem: in the last survey, cafes said that ordering by email is slow and that they often do not know when a delivery will arrive."
+          },
+          {
+            "number": 3,
+            "documentId": "Returns and refunds",
+            "documentTitle": "Returns and refunds",
+            "text": "An opened bag cannot be returned, but it can be exchanged once if the roast level was wrong or the bag arrived damaged. For a damaged bag, the customer sends one photo within 7 days of delivery and a new bag leaves the same day.\n\nCoffee machines have a two-year warranty. For the first 14 days a faulty machine is replaced. After that it is repaired, and a repair takes about 10 working days."
+          },
+          {
+            "number": 4,
+            "documentId": "Shipping guide",
+            "documentTitle": "Shipping guide",
+            "text": "# Shipping guide\n\nOrders placed before 14:00 on a working day leave the roastery the same day. Later orders leave the next working day. Nothing is shipped on Saturday or Sunday.\n\nDelivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days.\n\nStandard shipping costs 4.90 euros. Orders over 60 euros ship free of charge inside the country. Express delivery costs 9.90 euros and arrives the next working day before noon."
+          },
+          {
+            "number": 5,
+            "documentId": "Returns and refunds",
+            "documentTitle": "Returns and refunds",
+            "text": "# Returns and refunds\n\nHarbor Coffee accepts returns of unopened bags within 30 days of delivery. The customer writes to the support team with the order number and gets a return label by email. The label is free inside the country. Customers in other countries pay the return shipping themselves.\n\nRefunds go back to the original payment card within 5 working days after the parcel reaches the roastery. Gift cards are never refunded in cash."
+          },
+          {
+            "number": 6,
+            "documentId": "Shipping guide",
+            "documentTitle": "Shipping guide",
+            "text": "If a parcel is more than 5 working days late, the support team opens a search with the carrier and sends a second parcel at no cost. The customer does not have to wait for the result of the search.\n\nSubscriptions ship on the first Monday of every month. A customer can pause, skip or cancel a subscription until the Thursday before."
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "version": 1,
+          "markdown": "# Wholesale Buying Guide for New Cafés\n\n## Getting Started\n\n- A wholesale account requires a tax number, one signed form, and a first order of at least 20 kilos. The account is ready within 2 working days. [1]\n- Every new café receives a free 2‑hour staff training. [1]\n\n## Pricing and Discounts\n\n| Order Size | Discount | Delivery |\n|------------|----------|----------|\n| 20–49 kilos | 18 % off list price | Standard delivery |\n| 50 kilos or more | 25 % off list price | Free delivery every week |\n| 50 kilos or more | Free grinder from Harbor Coffee | Grinder checked every 6 months |\n| 50 kilos or more | Free grinder from Harbor Coffee | Grinder stays property of Harbor Coffee | [1][2]\n\n## Payment Terms\n\n- Invoices are due 14 days after delivery. [2]\n- If payment is not made within 30 days, new deliveries stop until the invoice is paid. [2]\n- A café with three late payments in one year must pay before delivery. [2]\n\n## Shipping\n\n- Orders placed before 14:00 on a working day leave the roastery the same day; later orders leave the next working day. Nothing is shipped on Saturday or Sunday. [4]\n- Delivery inside the city takes 1 working day; other cities take 2–3 working days; international delivery takes 5–9 working days. [4]\n- Standard shipping costs 4.90 €; orders over 60 € ship free inside the country. [4]\n- Express delivery costs 9.90 € and arrives the next working day before noon. [4]\n\n## Returns and Exchanges\n\n- An opened bag cannot be returned but can be exchanged once if the roast level was wrong or the bag arrived damaged. [3]\n- For a damaged bag, the customer sends one photo within 7 days of delivery and receives a new bag the same day. [3]\n- Harbor Coffee accepts returns of unopened bags within 30 days of delivery. The customer writes to the support team with the order number and receives a return label by email. The label is free inside the country; customers in other countries pay return shipping themselves. [5]\n- Refunds are processed back to the original payment card within 5 working days after the parcel reaches the roastery. Gift cards are never refunded in cash. [5]\n\n## Warranty on Coffee Machines\n\n- Coffee machines have a two‑year warranty. [3]\n- For the first 14 days a faulty machine is replaced. [3]\n- After 14 days it is repaired; repair takes about 10 working days. [3]",
+          "checks": [
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A new wholesale account needs a tax number, one signed form and a first order of at least 20 kilos",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 1
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The account is ready within 2 working days",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 2
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Every new cafe gets a free 2-hour training for its staff",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 3
+            },
+            {
+              "note": "standard delivery not mentioned for 20–49 kilos",
+              "proofs": [],
+              "verdict": "unsupported",
+              "sentence": 4
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Cafes that buy 50 kilos or more get 25 percent off and free delivery every week",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 5
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Harbor Coffee lends a grinder for free to cafes that buy 50 kilos or more. The grinder stays the property of Harbor Coffee and is checked every 6 months",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 6
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Harbor Coffee lends a grinder for free to cafes that buy 50 kilos or more. The grinder stays the property of Harbor Coffee",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 7
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Invoices are due 14 days after delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 8
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After 30 days without payment, new deliveries stop until the invoice is paid",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 9
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A cafe with three late payments in one year moves to payment before delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 10
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Orders placed before 14:00 on a working day leave the roastery the same day. Later orders leave the next working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 11
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Nothing is shipped on Saturday or Sunday",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 12
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Delivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 13
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Standard shipping costs 4.90 euros. Orders over 60 euros ship free of charge inside the country",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 14
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Express delivery costs 9.90 euros and arrives the next working day before noon",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 15
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "An opened bag cannot be returned, but it can be exchanged once if the roast level was wrong or the bag arrived damaged",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 16
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "For a damaged bag, the customer sends one photo within 7 days of delivery and a new bag leaves the same day",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 17
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Harbor Coffee accepts returns of unopened bags within 30 days of delivery",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 18
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The customer writes to the support team with the order number and gets a return label by email",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 19
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The label is free inside the country. Customers in other countries pay the return shipping themselves",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 20
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Refunds go back to the original payment card within 5 working days after the parcel reaches the roastery",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 21
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Gift cards are never refunded in cash",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 22
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Coffee machines have a two-year warranty",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 23
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "For the first 14 days a faulty machine is replaced",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 24
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After that it is repaired, and a repair takes about 10 working days",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 25
+            }
+          ],
+          "score": 5,
+          "feedback": "All statements are supported except the delivery detail for 20–49 kilos. The guide is largely complete but add that delivery is standard for that range.",
+          "request": null
+        },
+        {
+          "version": 2,
+          "markdown": "# Wholesale Buying Guide for New Cafés\n\n## Getting Started\n\n- A wholesale account requires a tax number, one signed form, and a first order of at least 20 kilos. The account is ready within 2 working days. [1]\n- Every new café receives a free 2‑hour staff training. [1]\n\n## Pricing and Discounts\n\n| Order Size | Discount | Delivery |\n|------------|----------|----------|\n| 50 kilos or more | 25 % off list price | Free delivery every week |\n| 50 kilos or more | Free grinder from Harbor Coffee | Grinder stays property of Harbor Coffee, checked every 6 months | [1][2]\n\n## Payment Terms\n\n- Invoices are due 14 days after delivery. [2]\n- If payment is not made within 30 days, new deliveries stop until the invoice is paid. [2]\n- A café with three late payments in one year must pay before delivery. [2]\n\n## Shipping\n\n- Orders placed before 14:00 on a working day leave the roastery the same day; later orders leave the next working day. Nothing is shipped on Saturday or Sunday. [4]\n- Delivery inside the city takes 1 working day; other cities take 2–3 working days; international delivery takes 5–9 working days. [4]\n- Standard shipping costs 4.90 €; orders over 60 € ship free inside the country. [4]\n- Express delivery costs 9.90 € and arrives the next working day before noon. [4]\n\n## Returns and Exchanges\n\n- An opened bag cannot be returned but can be exchanged once if the roast level was wrong or the bag arrived damaged. [3]\n- For a damaged bag, the customer sends one photo within 7 days of delivery and receives a new bag the same day. [3]\n- Harbor Coffee accepts returns of unopened bags within 30 days of delivery. The customer writes to the support team with the order number and receives a return label by email. The label is free inside the country; customers in other countries pay return shipping themselves. [5]\n- Refunds are processed back to the original payment card within 5 working days after the parcel reaches the roastery. Gift cards are never refunded in cash. [5]\n\n## Warranty on Coffee Machines\n\n- Coffee machines have a two‑year warranty. [3]\n- For the first 14 days a faulty machine is replaced. [3]\n- After 14 days it is repaired; repair takes about 10 working days. [3]",
+          "checks": [
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A new wholesale account needs a tax number, one signed form and a first order of at least 20 kilos",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 1
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The account is ready within 2 working days",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 2
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Every new cafe gets a free 2-hour training for its staff",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 3
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Cafes that buy 50 kilos or more get 25 percent off and free delivery every week",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 4
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Harbor Coffee lends a grinder for free to cafes that buy 50 kilos or more. The grinder stays the property of Harbor Coffee and is checked every 6 months",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 5
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Invoices are due 14 days after delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 6
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After 30 days without payment, new deliveries stop until the invoice is paid",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 7
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A cafe with three late payments in one year moves to payment before delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 8
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Orders placed before 14:00 on a working day leave the roastery the same day. Later orders leave the next working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 9
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Nothing is shipped on Saturday or Sunday",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 10
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Delivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 11
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Standard shipping costs 4.90 euros. Orders over 60 euros ship free of charge inside the country",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 12
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Express delivery costs 9.90 euros and arrives the next working day before noon",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 13
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "An opened bag cannot be returned, but it can be exchanged once if the roast level was wrong or the bag arrived damaged",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 14
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "For a damaged bag, the customer sends one photo within 7 days of delivery and a new bag leaves the same day",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 15
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Harbor Coffee accepts returns of unopened bags within 30 days of delivery",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 16
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The customer writes to the support team with the order number and gets a return label by email",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 17
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The label is free inside the country. Customers in other countries pay the return shipping themselves",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 18
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Refunds go back to the original payment card within 5 working days after the parcel reaches the roastery",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 19
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Gift cards are never refunded in cash",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 20
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Coffee machines have a two-year warranty",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 21
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "For the first 14 days a faulty machine is replaced",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 22
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After that it is repaired, and a repair takes about 10 working days",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 23
+            }
+          ],
+          "score": 9,
+          "feedback": "The page accurately reflects the provided passages for all included details. It omits the 20-49 kilo discount tier, which is a minor gap for a complete wholesale guide.",
+          "request": null
+        },
+        {
+          "version": 3,
+          "markdown": "# Wholesale Buying Guide for New Cafés\n\n## Getting Started\n\n- A wholesale account needs a tax number, one signed form, and a first order of at least 20 kilos. The account is ready within 2 working days. [1]\n- Every new café receives a free 2‑hour staff training. [1]\n\n## Pricing and Discounts\n\n- Cafés that buy 20 to 49 kilos a month get 18 percent off the list price. [1]\n- Cafés that buy 50 kilos or more get 25 percent off the list price and free delivery every week. [1]\n- Cafés that buy 50 kilos or more receive a free grinder from Harbor Coffee. The grinder stays the property of Harbor Coffee and is checked every 6 months. [2]\n\n## Payment Terms\n\n- Invoices are due 14 days after delivery. [2]\n- After 30 days without payment, new deliveries stop until the invoice is paid. [2]\n- A café with three late payments in one year moves to payment before delivery. [2]\n\n## Shipping\n\n- Orders placed before 14:00 on a working day leave the roastery the same day; later orders leave the next working day. Nothing is shipped on Saturday or Sunday. [4]\n- Delivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days. [4]\n- Standard shipping costs 4.90 euros. Orders over 60 euros ship free of charge inside the country. [4]\n- Express delivery costs 9.90 euros and arrives the next working day before noon. [4]\n- If a parcel is more than 5 working days late, the support team opens a search with the carrier and sends a second parcel at no cost. The customer does not have to wait for the result of the search. [6]\n- Subscriptions ship on the first Monday of every month. A customer can pause, skip or cancel a subscription until the Thursday before. [6]\n\n## Returns and Refunds\n\n- An opened bag cannot be returned but can be exchanged once if the roast level was wrong or the bag arrived damaged. [3]\n- For a damaged bag, the customer sends one photo within 7 days of delivery and receives a new bag the same day. [3]\n- Harbor Coffee accepts returns of unopened bags within 30 days of delivery. The customer writes to the support team with the order number and gets a return label by email. The label is free inside the country; customers in other countries pay the return shipping themselves. [5]\n- Refunds go back to the original payment card within 5 working days after the parcel reaches the roastery. Gift cards are never refunded in cash. [5]",
+          "checks": [
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A new wholesale account needs a tax number, one signed form and a first order of at least 20 kilos",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 1
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The account is ready within 2 working days",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 2
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Every new cafe gets a free 2-hour training for its staff",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 3
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Cafes that buy 20 to 49 kilos get 18 percent off the list price",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 4
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Cafes that buy 50 kilos or more get 25 percent off and free delivery every week",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 5
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Harbor Coffee lends a grinder for free to cafes that buy 50 kilos or more",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 6
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The grinder stays the property of Harbor Coffee and is checked every 6 months",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 7
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Invoices are due 14 days after delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 8
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After 30 days without payment, new deliveries stop until the invoice is paid",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 9
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A cafe with three late payments in one year moves to payment before delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 10
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Orders placed before 14:00 on a working day leave the roastery the same day. Later orders leave the next working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 11
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Nothing is shipped on Saturday or Sunday",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 12
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Delivery inside the city takes 1 working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 13
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Other cities take 2 to 3 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 14
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "International delivery takes 5 to 9 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 15
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Standard shipping costs 4.90 euros",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 16
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Orders over 60 euros ship free of charge inside the country",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 17
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Express delivery costs 9.90 euros and arrives the next working day before noon",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 18
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "If a parcel is more than 5 working days late, the support team opens a search with the carrier and sends a second parcel at no cost",
+                  "passage": 6
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 19
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The customer does not have to wait for the result of the search",
+                  "passage": 6
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 20
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Subscriptions ship on the first Monday of every month",
+                  "passage": 6
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 21
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A customer can pause, skip or cancel a subscription until the Thursday before",
+                  "passage": 6
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 22
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "An opened bag cannot be returned, but it can be exchanged once if the roast level was wrong or the bag arrived damaged",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 23
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "For a damaged bag, the customer sends one photo within 7 days of delivery and a new bag leaves the same day",
+                  "passage": 3
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 24
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Harbor Coffee accepts returns of unopened bags within 30 days of delivery",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 25
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The customer writes to the support team with the order number and gets a return label by email",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 26
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The label is free inside the country. Customers in other countries pay the return shipping themselves",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 27
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Refunds go back to the original payment card within 5 working days after the parcel reaches the roastery",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 28
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Gift cards are never refunded in cash",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 29
+            }
+          ],
+          "score": 10,
+          "feedback": "All requested facts are present and accurately reflected.",
+          "request": "Bring back the level for 20 to 49 kilos a month, and leave out the machines. I like it short: one fact in each sentence."
+        },
+        {
+          "version": 4,
+          "markdown": "# Wholesale Buying Guide for New Cafés\n\n## Account Setup  \nA new wholesale account requires a tax number, one signed form, and a first order of at least 20 kilos. The account is ready within 2 working days. [1]  \n\n## Pricing  \nCafés that buy 20 to 49 kilos a month receive 18 % off the list price. Cafés that buy 50 kilos or more receive 25 % off the list price and free delivery every week. [1]  \n\n## Payment Terms  \nInvoices are due 14 days after delivery. After 30 days without payment, new deliveries stop until the invoice is paid. A café with three late payments in one year moves to payment before delivery. [2]  \n\n## Delivery Times  \nOrders placed before 14:00 on a working day leave the roastery the same day; later orders leave the next working day. Nothing is shipped on Saturday or Sunday. [4]  \nDelivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days. [4]",
+          "checks": [
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A new wholesale account needs a tax number, one signed form and a first order of at least 20 kilos",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 1
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "The account is ready within 2 working days",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 2
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Cafes that buy 20 to 49 kilos get 18 percent off the list price",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 3
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Cafes that buy 50 kilos or more get 25 percent off and free delivery every week",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 4
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Invoices are due 14 days after delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 5
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After 30 days without payment, new deliveries stop until the invoice is paid",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 6
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A cafe with three late payments in one year moves to payment before delivery",
+                  "passage": 2
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 7
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Orders placed before 14:00 on a working day leave the roastery the same day. Later orders leave the next working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 8
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Nothing is shipped on Saturday or Sunday",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 9
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Delivery inside the city takes 1 working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 10
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Other cities take 2 to 3 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 11
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "International delivery takes 5 to 9 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 12
+            }
+          ],
+          "score": 10,
+          "feedback": "All requested facts are present and accurately quoted.",
+          "request": "Much shorter. Keep only the account, the prices, the payment terms and the delivery times."
+        }
+      ]
+    },
+    {
+      "prompt": "A page for cafes that ask about delivery and late payment",
+      "status": "review",
+      "result": null,
+      "recalled": {
+        "pages": [
+          "Wholesale Buying Guide for New Cafés: A new wholesale account requires a tax number, one signed form, and a first order of at least 20 kilos. The account is ready within 2 working days. Cafés that buy 20 to 49 kilos a month receive 18 % off the list price. Cafés that buy 50 kilos or more receive 25 % off the list price and free delivery every week. Invoices are due 14 days after delivery. After 30 days without payment, new deliveries stop until the invoice is paid. A café with three late payments in one year moves to payment before delivery. Orders placed before 14:00 on a working day leave th"
+        ],
+        "rules": [
+          "Use one fact per sentence and keep each sentence short."
+        ]
+      },
+      "learned": [],
+      "research": {
+        "queries": [
+          "A page for cafes that ask about delivery and late payment",
+          "cafe delivery policy terms and conditions",
+          "cafe late payment fee and grace period policy",
+          "cafe customer service contact for delivery and payment inquiries"
+        ],
+        "passages": [
+          {
+            "number": 1,
+            "documentId": "Wholesale handbook",
+            "documentTitle": "Wholesale handbook",
+            "text": "Invoices are due 14 days after delivery. After 30 days without payment, new deliveries stop until the invoice is paid. A cafe with three late payments in one year moves to payment before delivery.\n\nHarbor Coffee lends a grinder for free to cafes that buy 50 kilos or more. The grinder stays the property of Harbor Coffee and is checked every 6 months.\n\nKnown problem: in the last survey, cafes said that ordering by email is slow and that they often do not know when a delivery will arrive."
+          },
+          {
+            "number": 2,
+            "documentId": "Wholesale handbook",
+            "documentTitle": "Wholesale handbook",
+            "text": "# Wholesale handbook\n\nWholesale prices start at 20 kilos a month. Cafes that buy 20 to 49 kilos get 18 percent off the list price. Cafes that buy 50 kilos or more get 25 percent off and free delivery every week.\n\nA new wholesale account needs a tax number, one signed form and a first order of at least 20 kilos. The account is ready within 2 working days. Every new cafe gets a free 2-hour training for its staff."
+          },
+          {
+            "number": 3,
+            "documentId": "Returns and refunds",
+            "documentTitle": "Returns and refunds",
+            "text": "# Returns and refunds\n\nHarbor Coffee accepts returns of unopened bags within 30 days of delivery. The customer writes to the support team with the order number and gets a return label by email. The label is free inside the country. Customers in other countries pay the return shipping themselves.\n\nRefunds go back to the original payment card within 5 working days after the parcel reaches the roastery. Gift cards are never refunded in cash."
+          },
+          {
+            "number": 4,
+            "documentId": "Shipping guide",
+            "documentTitle": "Shipping guide",
+            "text": "# Shipping guide\n\nOrders placed before 14:00 on a working day leave the roastery the same day. Later orders leave the next working day. Nothing is shipped on Saturday or Sunday.\n\nDelivery inside the city takes 1 working day. Other cities take 2 to 3 working days. International delivery takes 5 to 9 working days.\n\nStandard shipping costs 4.90 euros. Orders over 60 euros ship free of charge inside the country. Express delivery costs 9.90 euros and arrives the next working day before noon."
+          },
+          {
+            "number": 5,
+            "documentId": "Shipping guide",
+            "documentTitle": "Shipping guide",
+            "text": "If a parcel is more than 5 working days late, the support team opens a search with the carrier and sends a second parcel at no cost. The customer does not have to wait for the result of the search.\n\nSubscriptions ship on the first Monday of every month. A customer can pause, skip or cancel a subscription until the Thursday before."
+          },
+          {
+            "number": 6,
+            "documentId": "Returns and refunds",
+            "documentTitle": "Returns and refunds",
+            "text": "An opened bag cannot be returned, but it can be exchanged once if the roast level was wrong or the bag arrived damaged. For a damaged bag, the customer sends one photo within 7 days of delivery and a new bag leaves the same day.\n\nCoffee machines have a two-year warranty. For the first 14 days a faulty machine is replaced. After that it is repaired, and a repair takes about 10 working days."
+          }
+        ]
+      },
+      "drafts": [
+        {
+          "version": 1,
+          "markdown": "# Delivery and Late Payment\n\n## Delivery Times\n\n- Orders placed before 14:00 on a working day leave the roastery the same day. [4]\n- Orders placed after 14:00 leave the next working day. [4]\n- Nothing is shipped on Saturday or Sunday. [4]\n- Delivery inside the city takes 1 working day. [4]\n- Delivery to other cities takes 2 to 3 working days. [4]\n- International delivery takes 5 to 9 working days. [4]\n- If a parcel is more than 5 working days late, the support team opens a search with the carrier and sends a second parcel at no cost. [5]\n- Subscriptions ship on the first Monday of every month. [5]\n\n## Shipping Costs\n\n- Standard shipping costs 4.90 euros. [4]\n- Orders over 60 euros ship free of charge inside the country. [4]\n- Express delivery costs 9.90 euros and arrives the next working day before noon. [4]\n\n## Payment Terms\n\n- Invoices are due 14 days after delivery. [1]\n- After 30 days without payment, new deliveries stop until the invoice is paid. [1]\n- A cafe with three late payments in one year moves to payment before delivery. [1]\n\n## Late Payment Consequences\n\n- New deliveries stop until the invoice is paid if payment is 30 days late. [1]\n- Cafes with three late payments in one year must pay before delivery. [1]",
+          "checks": [
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Orders placed before 14:00 on a working day leave the roastery the same day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 1
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Later orders leave the next working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 2
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Nothing is shipped on Saturday or Sunday",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 3
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Delivery inside the city takes 1 working day",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 4
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Other cities take 2 to 3 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 5
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "International delivery takes 5 to 9 working days",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 6
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "If a parcel is more than 5 working days late, the support team opens a search with the carrier and sends a second parcel at no cost",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 7
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Subscriptions ship on the first Monday of every month",
+                  "passage": 5
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 8
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Standard shipping costs 4.90 euros",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 9
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Orders over 60 euros ship free of charge inside the country",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 10
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Express delivery costs 9.90 euros and arrives the next working day before noon",
+                  "passage": 4
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 11
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "Invoices are due 14 days after delivery",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 12
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After 30 days without payment, new deliveries stop until the invoice is paid",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 13
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A cafe with three late payments in one year moves to payment before delivery",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 14
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "After 30 days without payment, new deliveries stop until the invoice is paid",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 15
+            },
+            {
+              "note": "",
+              "proofs": [
+                {
+                  "quote": "A cafe with three late payments in one year moves to payment before delivery",
+                  "passage": 1
+                }
+              ],
+              "verdict": "proved",
+              "sentence": 16
+            }
+          ],
+          "score": 10,
+          "feedback": "All requested facts are present and clearly stated.",
+          "request": null
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule": "Use one fact per sentence and keep each sentence short.",
+      "learnedFrom": "A guide for a new cafe that wants to buy wholesale from us"
+    }
+  ],
+  "memories": [
+    "Wholesale Buying Guide for New Cafés: A new wholesale account requires a tax number, one signed form, and a first order of at least 20 kilos. The account is ready within 2 working days. Cafés that buy 20 to 49 kilos a month receive 18 % off the list price. Cafés that buy 50 kilos or more receive 25 % off the list price and free delivery every week. Invoices are due 14 days after delivery. After 30 days without payment, new deliveries stop until the invoice is paid. A café with three late payments in one year moves to payment before delivery."
+  ]
+}

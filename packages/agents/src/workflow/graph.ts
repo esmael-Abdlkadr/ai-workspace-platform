@@ -1,29 +1,28 @@
-import { StateGraph, START, END } from '@langchain/langgraph';
-import { WorkflowAnnotation } from './state.js';
+import { END, START, StateGraph } from '@langchain/langgraph';
 import {
-  researcherNode,
-  writerNode,
   criticNode,
   memoryNode,
-  errorNode,
+  recallNode,
+  researcherNode,
   routeAfterCritic,
+  routeFromStart,
+  waitNode,
+  writerNode,
 } from './nodes.js';
+import { WorkflowAnnotation } from './state.js';
 
-const graph = new StateGraph(WorkflowAnnotation)
+export const workflow = new StateGraph(WorkflowAnnotation)
+  .addNode('recall', recallNode)
   .addNode('researcher', researcherNode)
   .addNode('writer', writerNode)
   .addNode('critic', criticNode)
+  .addNode('wait', waitNode)
   .addNode('memory', memoryNode)
-  .addNode('failure', errorNode)
-  .addEdge(START, 'researcher')
+  .addConditionalEdges(START, routeFromStart, ['recall', 'researcher', 'memory'])
+  .addEdge('recall', 'researcher')
   .addEdge('researcher', 'writer')
   .addEdge('writer', 'critic')
-  .addConditionalEdges('critic', routeAfterCritic, {
-    writer: 'writer',
-    memory: 'memory',
-    error: 'failure',
-  })
+  .addConditionalEdges('critic', routeAfterCritic, ['writer', 'wait'])
+  .addEdge('wait', END)
   .addEdge('memory', END)
-  .addEdge('failure', END);
-
-export const compiledGraph = graph.compile();
+  .compile();

@@ -1,24 +1,26 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { auth } from '@/lib/auth';
-import { Sidebar } from '@/components/layout/Sidebar';
+import { MobileHeader } from '@/components/layout/MobileHeader';
 import { MobileNav } from '@/components/layout/MobileNav';
-import { ToasterProvider } from '@/components/layout/ToasterProvider';
+import { Rail } from '@/components/layout/Rail';
+import { WorkspaceProvider } from '@/components/workspace/WorkspaceProvider';
+import { auth } from '@/lib/auth';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect('/login');
+  const { name, email, isAnonymous } = session.user;
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: 'var(--background)' }}>
-      <ToasterProvider />
-      <div className="hidden md:flex">
-        <Sidebar user={{ name: session.user.name, email: session.user.isAnonymous ? 'Your work is deleted after 2 days' : session.user.email, image: session.user.image ?? null }} />
+    <WorkspaceProvider>
+      <div className="app-frame flex h-dvh overflow-hidden">
+        <Rail name={name} note={isAnonymous ? 'Deleted after 2 days' : email} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <MobileHeader />
+          <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+          <MobileNav />
+        </div>
       </div>
-      <main className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto">{children}</div>
-        <MobileNav />
-      </main>
-    </div>
+    </WorkspaceProvider>
   );
 }
