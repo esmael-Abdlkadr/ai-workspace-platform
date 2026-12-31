@@ -1,7 +1,9 @@
+import { Play } from 'lucide-react';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CaughtByCritic } from '@/components/landing/CaughtByCritic';
+import { Film } from '@/components/landing/Film';
 import { ProofDemo } from '@/components/landing/ProofDemo';
 import { Story } from '@/components/landing/Story';
 import { TryDemoButton } from '@/components/landing/TryDemoButton';
@@ -52,7 +54,13 @@ export default async function LandingPage() {
           <p className="max-w-[36rem] text-lg leading-relaxed text-soft sm:text-xl sm:leading-relaxed">
             AI agents turn your documents into a page. Click a sentence and see the words it came from.
           </p>
-          <TryDemoButton />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-row-reverse">
+            <TryDemoButton />
+            <a href="#video" className="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 font-semibold hover:bg-rail">
+              <Play className="size-4 fill-current" aria-hidden="true" />
+              Watch the video
+            </a>
+          </div>
         </div>
         <div className="mt-10 lg:mt-12">
           <ProofDemo markdown={last.markdown} checks={last.checks} passages={passages} texts={texts} opened={OPENED_SENTENCE} />
@@ -60,6 +68,16 @@ export default async function LandingPage() {
         <p className="mt-4 text-sm text-soft">
           A real run of the agents. Harbor Coffee and its documents are made up.
         </p>
+      </section>
+
+      <section id="video" className="border-t border-line bg-paper">
+        <div className={`${FRAME} py-20 lg:py-28`}>
+          <h2 className={HEADING}>See it step by step.</h2>
+          <p className="mb-10 mt-5 max-w-[34rem] text-lg leading-relaxed text-soft">
+            Six minutes, with a voice and text on the screen. Filmed in the real app: the agents work live, then once more in slow motion.
+          </p>
+          <Film />
+        </div>
       </section>
 
       <section className="border-t border-line bg-rail/60">
